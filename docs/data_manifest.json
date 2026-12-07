@@ -1,0 +1,85 @@
+{
+  "dataset": "AmazonScience/massive",
+  "revision": "refs/convert/parquet",
+  "commit": "ed58ac423a2f4121720918bf5301577edce4ffd3",
+  "license": "cc-by-4.0",
+  "attribution": "FitzGerald et al., 2022, MASSIVE: A 1M-Example Multilingual NLU Dataset",
+  "configs": [
+    "en-US",
+    "hi-IN",
+    "te-IN"
+  ],
+  "totals": {
+    "en-US": {
+      "train": 11514,
+      "validation": 2033,
+      "test": 2974
+    },
+    "hi-IN": {
+      "train": 11514,
+      "validation": 2033,
+      "test": 2974
+    },
+    "te-IN": {
+      "train": 11514,
+      "validation": 2033,
+      "test": 2974
+    }
+  },
+  "files": [
+    {
+      "path": "en-US/test/0000.parquet",
+      "rows": 2974,
+      "bytes": 191261,
+      "sha256": "c418da9a5f3a7425b5cf44941bcea032a31040dbda2da85e0dd9323785c7731e"
+    },
+    {
+      "path": "en-US/train/0000.parquet",
+      "rows": 11514,
+      "bytes": 676404,
+      "sha256": "9c8b3ce8a96ec3b0d4aee104d8778d9f6bacdbd18f2cea232f6d8333d24401b1"
+    },
+    {
+      "path": "en-US/validation/0000.parquet",
+      "rows": 2033,
+      "bytes": 139770,
+      "sha256": "cf22bf142963c86ee164c5bb1fe22c67c1261df5c52dfd7217ea87b977c7bb43"
+    },
+    {
+      "path": "hi-IN/test/0000.parquet",
+      "rows": 2974,
+      "bytes": 299100,
+      "sha256": "f09ebfb9519169e5920785a1d6225d5d352c7de4a002235af99765147d219875"
+    },
+    {
+      "path": "hi-IN/train/0000.parquet",
+      "rows": 11514,
+      "bytes": 1098301,
+      "sha256": "b12732fe7be6a30a08700df8fa5996086d24685f2b41175d022ca2d512478fb9"
+    },
+    {
+      "path": "hi-IN/validation/0000.parquet",
+      "rows": 2033,
+      "bytes": 214804,
+      "sha256": "2b6641171515b027c278df075b2e1095b9d2400b1de660f48f53d1d13f8dbfe0"
+    },
+    {
+      "path": "te-IN/test/0000.parquet",
+      "rows": 2974,
+      "bytes": 321972,
+      "sha256": "4fb52accf9dac9ade3369a50cc7fbaf464bbe0e11c49390fd2bf899192e3e2a1"
+    },
+    {
+      "path": "te-IN/train/0000.parquet",
+      "rows": 11514,
+      "bytes": 1183689,
+      "sha256": "9409958eb3ad5cf013c622ec9d7b7acf8cc5d85f839c7155d7f3ec0cec975505"
+    },
+    {
+      "path": "te-IN/validation/0000.parquet",
+      "rows": 2033,
+      "bytes": 230543,
+      "sha256": "132a2c1626409c21891a6e38e69a64086dc75340e42e2c68f5037e74d1dfa6c9"
+    }
+  ]
+}
