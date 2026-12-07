@@ -1,0 +1,30 @@
+# environments
+.venv/
+__pycache__/
+*.py[cod]
+
+# tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# experiment tracking and run artifacts
+mlruns/
+runs/
+outputs/
+wandb/
+*.ckpt
+*.safetensors
+
+# raw and derived data are never committed (spec section 7)
+data/raw/
+data/processed/
+*.parquet
+
+# secrets
+.env
+.env.*
+
+# OS
+Thumbs.db
+desktop.ini
