@@ -9,9 +9,14 @@ Two different failures are counted separately, because they cost different
 things. A token that spans two gold spans cannot carry both labels
 (split_tokens). A span whose start or end falls inside a subword token can have
 its slot type predicted but never its boundary (misaligned_spans) -- decoding
-returns the whole token, which is more text than the annotator marked. Both are
-properties of the tokenizer, not bugs in the model, and both are measured
-before any GPU time is spent.
+returns the whole token, which is more text than the annotator marked.
+
+One tokenizer defect is repaired rather than counted: MuRIL's normaliser strips
+zero-width joiners before computing offsets, so a token ending at U+200C reports
+an end one character short. Telugu gold annotations include the joiner, which
+made 89 spans unreachable. Zero-width characters are invisible and non-spacing,
+so widening the adjacent token's range over them restores a faithful map without
+changing what the model reads.
 """
 
 from __future__ import annotations
@@ -24,6 +29,7 @@ from indicparse.data.massive import Example
 
 OUTSIDE = "O"
 IGNORE_INDEX = -100
+ZERO_WIDTH = "\u200b\u200c\u200d\u2060\ufeff"
 
 
 @dataclass(frozen=True)
@@ -56,6 +62,29 @@ def char_owners(text: str, spans: Sequence[SlotSpan]) -> tuple[list[int], int]:
     return owners, overlaps
 
 
+def absorb_zero_width(
+    text: str,
+    offsets: Sequence[tuple[int, int]],
+    special_mask: Sequence[bool],
+) -> list[tuple[int, int]]:
+    """Widen token ranges to cover zero-width characters at their edges.
+
+    A token and the joiner that follows it are one orthographic unit; reporting
+    them as two disjoint ranges is what made the gold spans unreachable.
+    """
+    adjusted: list[tuple[int, int]] = []
+    for (start, end), is_special in zip(offsets, special_mask):
+        if is_special or end <= start:
+            adjusted.append((start, end))
+            continue
+        while start > 0 and text[start - 1] in ZERO_WIDTH:
+            start -= 1
+        while end < len(text) and text[end] in ZERO_WIDTH:
+            end += 1
+        adjusted.append((start, end))
+    return adjusted
+
+
 def align(example: Example, tokenizer, max_length: int = 64) -> Alignment:
     """Tokenize one example and derive one BIO tag per token."""
     if not tokenizer.is_fast:
@@ -77,6 +106,8 @@ def align(example: Example, tokenizer, max_length: int = 64) -> Alignment:
     offsets = offsets[:max_length]
     specials = specials[:max_length]
     input_ids = tuple(int(token) for token in encoding["input_ids"][:max_length])
+
+    offsets = absorb_zero_width(example.text, offsets, specials)
 
     real = [
         (start, end)

@@ -41,5 +41,29 @@ cost. The cost ratio (tokens per utterance) is the number that feeds D13.
 
 Decision: `google/muril-base-cased`. Lower tokens per utterance on all three
 languages despite a 21% smaller vocabulary; both licences permissive.
-Vocabulary size is an allocation question, not a coverage question: XLM-R
-spreads 250k tokens over 100 languages, MuRIL's 197k over Indian languages.
+
+The Hub model card declares no `language` field (`languages: None` from the API),
+so why MuRIL tokenizes Telugu more cheaply than a 250k-vocabulary model is not
+documented anywhere citable. The selection rests on the measurements above —
+tokens per utterance on this corpus — and not on any claim about training data.
+
+## BIO alignment audit (D4 pre-flight)
+
+Tokenizer `google/muril-base-cased`, fast, vocab 197,258, licence apache-2.0.
+Audited on the train split with `max_length` 64. Script: `scripts/audit_alignment.py`.
+
+| language | n     | max_tok | p99 | trunc | spans | misaligned | lost | split | overlaps | exact |
+| -------- | ----- | ------- | --- | ----- | ----- | ---------- | ---- | ----- | -------- | ----- |
+| en-US    | 11514 | 42      | 22  | 0     | 11344 | 0          | 0    | 0     | 0        | 1.000 |
+| hi-IN    | 11514 | 44      | 24  | 0     | 11324 | 0          | 0    | 0     | 0        | 1.000 |
+| te-IN    | 11514 | 55      | 28  | 0     | 11278 | 89         | 0    | 0     | 0        | 0.989 |
+| all      | 34542 |         |     | 0     | 33946 | 89         | 0    | 0     | 0        | 0.996 |
+
+No truncation at 64 tokens. No overlapping gold spans, so one tag per token is
+sufficient. 89 of 33,946 spans (0.26%) cannot be reproduced exactly, and every
+one of them is Telugu: 0.79% of Telugu spans, 1.1% of Telugu slot-bearing
+utterances. English and Hindi convert exactly.
+
+These spans are unreachable by a subword BIO head, so Telugu slot F1 has a
+ceiling near 0.992 under exact-match scoring. Cause under investigation;
+`scripts/show_misaligned.py` prints the cases.

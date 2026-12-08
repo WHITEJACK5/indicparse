@@ -1,8 +1,8 @@
-"""Alignment tests against a stub tokenizer.
+"""Alignment tests against stub tokenizers.
 
 transformers 5 removed the slow tokenizer classes and no longer builds a fast
 one from a vocab file the way 4.x did -- a fixture built that way silently
-tokenizes everything as [UNK]. So these tests supply their own tokenizer, and
+tokenizes everything as [UNK]. So these tests supply their own tokenizers, and
 the real checkpoint's subword behaviour is measured by
 scripts/audit_alignment.py against the gold data instead.
 """
@@ -70,6 +70,18 @@ class StubTokenizer:
         }
 
 
+class ZwnjStrippingStubTokenizer(StubTokenizer):
+    """Mimics MuRIL: reports a token end before a trailing zero-width joiner."""
+
+    def __call__(self, text: str, **kwargs) -> dict[str, list]:
+        encoding = super().__call__(text, **kwargs)
+        encoding["offset_mapping"] = [
+            (start, end - 1 if end > start and text[end - 1] == "\u200c" else end)
+            for start, end in encoding["offset_mapping"]
+        ]
+        return encoding
+
+
 class SlowStubTokenizer(StubTokenizer):
     """A tokenizer that cannot produce offsets, to exercise the guard."""
 
@@ -131,6 +143,16 @@ def test_telugu_slot_roundtrips() -> None:
     text = f"{TELUGU} at nine"
     example = make(text, (SlotSpan("transport", TELUGU, 0, len(TELUGU)),))
     alignment = align(example, StubTokenizer())
+    assert alignment.misaligned_spans == 0
+    recovered = spans_from_bio(text, alignment.offsets, alignment.tags, alignment.special_mask)
+    assert recovered == example.spans
+
+
+def test_trailing_zero_width_joiner_is_absorbed() -> None:
+    # MuRIL reports the token ending before U+200C; the gold span includes it.
+    text = "హైదరాబాద్\u200c లో"
+    example = make(text, (SlotSpan("place_name", "హైదరాబాద్\u200c", 0, 10),))
+    alignment = align(example, ZwnjStrippingStubTokenizer())
     assert alignment.misaligned_spans == 0
     recovered = spans_from_bio(text, alignment.offsets, alignment.tags, alignment.special_mask)
     assert recovered == example.spans
