@@ -1,0 +1,20 @@
+# System 1: TF-IDF character n-grams + logistic regression (intent only).
+# Frozen on validation; the test split is touched once, at D11.
+model: tfidf_logreg
+train_configs: [en-US, hi-IN, te-IN]
+eval_split: validation
+
+tfidf:
+  analyzer: char_wb # character n-grams, whitespace-bounded: script agnostic
+  ngram_range: [2, 5]
+  min_df: 2
+  sublinear_tf: true
+
+logreg:
+  C: 1.0
+  max_iter: 2000
+  random_state: 0
+
+# Reported as n/a by construction (spec section 8): this system has no slot head.
+slot_f1: n/a
+frame_em: n/a

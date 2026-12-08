@@ -1,0 +1,1 @@
+"""Cheap baselines that establish how much of the task is trivial."""
