@@ -56,14 +56,16 @@ Audited on the train split with `max_length` 64. Script: `scripts/audit_alignmen
 | -------- | ----- | ------- | --- | ----- | ----- | ---------- | ---- | ----- | -------- | ----- |
 | en-US    | 11514 | 42      | 22  | 0     | 11344 | 0          | 0    | 0     | 0        | 1.000 |
 | hi-IN    | 11514 | 44      | 24  | 0     | 11324 | 0          | 0    | 0     | 0        | 1.000 |
-| te-IN    | 11514 | 55      | 28  | 0     | 11278 | 89         | 0    | 0     | 0        | 0.989 |
-| all      | 34542 |         |     | 0     | 33946 | 89         | 0    | 0     | 0        | 0.996 |
+| te-IN    | 11514 | 55      | 28  | 0     | 11278 | 0          | 0    | 0     | 0        | 1.000 |
+| all      | 34542 |         |     | 0     | 33946 | 0          | 0    | 0     | 0        | 1.000 |
 
 No truncation at 64 tokens. No overlapping gold spans, so one tag per token is
-sufficient. 89 of 33,946 spans (0.26%) cannot be reproduced exactly, and every
-one of them is Telugu: 0.79% of Telugu spans, 1.1% of Telugu slot-bearing
-utterances. English and Hindi convert exactly.
+sufficient. Every gold span converts to token tags and back exactly.
 
-These spans are unreachable by a subword BIO head, so Telugu slot F1 has a
-ceiling near 0.992 under exact-match scoring. Cause under investigation;
-`scripts/show_misaligned.py` prints the cases.
+Before the zero-width repair, 89 Telugu spans were unreachable (0.79% of Telugu
+spans) while English and Hindi were exact. The cause was not morphology: every
+affected span ended at U+200C, which MuRIL's normaliser strips before computing
+offsets, leaving token ends one character short of the gold span end. Telugu
+train contains 2,414 U+200C characters; English and Hindi contain none. Token
+ranges now absorb adjacent zero-width characters, so gold values are
+reproducible without altering the text that any system reads.
