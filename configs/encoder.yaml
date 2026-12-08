@@ -1,0 +1,12 @@
+# System 2: joint multilingual encoder, fine-tuned for intent + BIO slots.
+# One model for all three languages; metrics reported per language.
+model: google/muril-base-cased
+max_length: 64 # confirmed against the p99 in scripts/audit_alignment.py
+batch_size: 32
+learning_rate: 3.0e-5
+epochs: 5
+warmup_ratio: 0.1
+weight_decay: 0.01
+seeds: [13, 14, 15]
+train_configs: [en-US, hi-IN, te-IN]
+eval_split: validation

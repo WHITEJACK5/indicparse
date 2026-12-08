@@ -9,6 +9,7 @@ dependencies = [
     "numpy",
     "scikit-learn",
     "pyyaml",
+    "transformers>=5.27.0",
 ]
 
 [dependency-groups]
