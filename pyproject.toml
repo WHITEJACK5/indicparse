@@ -12,6 +12,11 @@ dependencies = [
     "transformers>=5.27.0",
 ]
 
+[project.optional-dependencies]
+train = [
+    "torch>=2.15.0",
+]
+
 [dependency-groups]
 dev = [
     "pytest",
