@@ -69,3 +69,21 @@ offsets, leaving token ends one character short of the gold span end. Telugu
 train contains 2,414 U+200C characters; English and Hindi contain none. Token
 ranges now absorb adjacent zero-width characters, so gold values are
 reproducible without altering the text that any system reads.
+
+## Encoder smoke run (D4, plumbing only)
+
+`scripts/smoke_encoder.py`: real MuRIL tokenizer, randomly initialised 2-layer
+backbone with the MuRIL vocabulary, 512 en-US train utterances, 256 validation,
+3 epochs, CPU.
+
+| check                     | result                                                                  |
+| ------------------------- | ----------------------------------------------------------------------- |
+| gold ids -> tags -> spans | 1.0000 exact, 256/256                                                   |
+| label space               | 60 intents, 111 BIO labels                                              |
+| training loss             | 6.2899 -> 4.5387 -> 4.2279                                              |
+| dump                      | 256 records, all required keys, counts reconcile with `eval/metrics.py` |
+
+These are not results. The backbone was random, so intent accuracy 0.1719 and
+slot F1 0.0586 show only that gradients reach both heads and that decoding works;
+they say nothing about MuRIL. The first System 2 numbers come from the GPU run of
+`configs/encoder.yaml` on seeds 13, 14, 15.
