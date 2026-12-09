@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Sequence
 
 from indicparse.data.massive import Example
-from indicparse.models.align import align, label_names, to_label_ids
+from indicparse.models.align import Alignment, align, label_names, to_label_ids
 
 
 def build_label_maps(
@@ -50,7 +50,13 @@ def load_label_maps(path: Path) -> tuple[dict[str, int], dict[str, int]]:
 
 
 class MassiveDataset:
-    """One item per utterance: token ids, BIO ids, intent id."""
+    """One item per utterance: token ids, BIO ids, intent id.
+
+    `cache=True` keeps each alignment after the first visit. Evaluation needs the
+    offsets again to decode predictions, and re-tokenising would risk training and
+    evaluation disagreeing about the same example. Training leaves it off so a
+    full split does not hold every alignment in memory at once.
+    """
 
     def __init__(
         self,
@@ -59,19 +65,33 @@ class MassiveDataset:
         intent2id: dict[str, int],
         label2id: dict[str, int],
         max_length: int = 64,
+        cache: bool = False,
     ) -> None:
         self.examples = list(examples)
         self.tokenizer = tokenizer
         self.intent2id = intent2id
         self.label2id = label2id
         self.max_length = max_length
+        self._cache: list[Alignment | None] | None = (
+            [None] * len(self.examples) if cache else None
+        )
 
     def __len__(self) -> int:
         return len(self.examples)
 
+    def alignment(self, index: int) -> Alignment:
+        """The one alignment for this example; computed once when caching."""
+        if self._cache is None:
+            return align(self.examples[index], self.tokenizer, self.max_length)
+        cached = self._cache[index]
+        if cached is None:
+            cached = align(self.examples[index], self.tokenizer, self.max_length)
+            self._cache[index] = cached
+        return cached
+
     def __getitem__(self, index: int) -> dict:
         example = self.examples[index]
-        alignment = align(example, self.tokenizer, self.max_length)
+        alignment = self.alignment(index)
         return {
             "example_id": example.id,
             "input_ids": list(alignment.input_ids),
