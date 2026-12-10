@@ -110,6 +110,8 @@ def train_epoch(model, loader, optimizer, scheduler, device) -> dict:
     intent_loss_fn = nn.CrossEntropyLoss()
     slot_loss_fn = nn.CrossEntropyLoss(ignore_index=IGNORE_INDEX)
     total_loss = 0.0
+    intent_total = 0.0
+    slot_total = 0.0
     intent_correct = 0
     seen = 0
 
@@ -120,10 +122,12 @@ def train_epoch(model, loader, optimizer, scheduler, device) -> dict:
         intent_id = batch["intent_id"].to(device)
 
         intent_logits, slot_logits = model(input_ids, attention_mask)
-        loss = intent_loss_fn(intent_logits, intent_id) + slot_loss_fn(
+        intent_loss = intent_loss_fn(intent_logits, intent_id)
+        slot_loss = slot_loss_fn(
             slot_logits.reshape(-1, slot_logits.size(-1)),
             label_ids.reshape(-1),
         )
+        loss = intent_loss + slot_loss
 
         loss.backward()
         nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -131,12 +135,19 @@ def train_epoch(model, loader, optimizer, scheduler, device) -> dict:
         scheduler.step()
         optimizer.zero_grad(set_to_none=True)
 
-        total_loss += float(loss.item()) * input_ids.size(0)
+        batch_size = input_ids.size(0)
+        total_loss += float(loss.item()) * batch_size
+        intent_total += float(intent_loss.item()) * batch_size
+        slot_total += float(slot_loss.item()) * batch_size
         intent_correct += int((intent_logits.argmax(-1) == intent_id).sum())
-        seen += input_ids.size(0)
+        seen += batch_size
 
-    return {"loss": total_loss / seen, "intent_accuracy": intent_correct / seen}
-
+    return {
+        "loss": total_loss / seen,
+        "intent_loss": intent_total / seen,
+        "slot_loss": slot_total / seen,
+        "intent_accuracy": intent_correct / seen,
+    }
 
 def frame_of(record: dict, side: str) -> dict:
     """Rebuild one frame from a dump record, so a dump can be rescored later."""
@@ -351,8 +362,9 @@ def run_seed(
         history.append(stats)
         print(
             f"seed {seed} epoch {epoch}/{config.epochs} "
-            f"loss {stats['loss']:.4f} train_intent {stats['intent_accuracy']:.4f} "
-            f"{stats['seconds']}s"
+            f"loss {stats['loss']:.4f} intent_loss {stats['intent_loss']:.4f} "
+            f"slot_loss {stats['slot_loss']:.4f} "
+            f"train_intent {stats['intent_accuracy']:.4f} {stats['seconds']}s"
         )
 
     records = evaluate(

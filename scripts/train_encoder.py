@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import argparse
+from dataclasses import replace
 from pathlib import Path
 
 from transformers import AutoTokenizer
@@ -22,9 +23,15 @@ def main() -> None:
     parser.add_argument("--seeds", type=int, nargs="+", default=None)
     parser.add_argument("--train-limit", type=int, default=None)
     parser.add_argument("--eval-limit", type=int, default=None)
+    parser.add_argument("--epochs", type=int, default=None)
+    parser.add_argument("--learning-rate", type=float, default=None)
     args = parser.parse_args()
 
     config = RunConfig.from_yaml(args.config)
+    if args.epochs is not None:
+        config = replace(config, epochs=args.epochs)
+    if args.learning_rate is not None:
+        config = replace(config, learning_rate=args.learning_rate)
     seeds = tuple(args.seeds) if args.seeds else config.seeds
     tokenizer = AutoTokenizer.from_pretrained(config.model_name)
 
@@ -72,3 +79,9 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+print(
+        f"model {config.model_name} train {len(train_examples)} "
+        f"eval {len(eval_examples)} intents {len(intent2id)} labels {len(label2id)} "
+        f"epochs {config.epochs} lr {config.learning_rate}"
+    )
