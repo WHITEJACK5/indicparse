@@ -61,7 +61,8 @@ def main() -> None:
     print(
         f"model {config.model_name} train {len(train_examples)} "
         f"eval {len(eval_examples)} intents {len(intent2id)} labels {len(label2id)} "
-        f"epochs {config.epochs} lr {config.learning_rate}"
+        f"epochs {config.epochs} lr {config.learning_rate} "
+        f"head_lr {config.head_learning_rate}"
     )
 
     for seed in seeds:

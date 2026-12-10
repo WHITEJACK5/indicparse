@@ -50,6 +50,7 @@ def main() -> None:
         max_length=64,
         batch_size=16,
         learning_rate=1e-3,
+        head_learning_rate=1e-3,
         epochs=3,
         warmup_ratio=0.1,
         weight_decay=0.01,

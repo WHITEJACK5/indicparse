@@ -54,6 +54,7 @@ class RunConfig:
     max_length: int
     batch_size: int
     learning_rate: float
+    head_learning_rate: float
     epochs: int
     warmup_ratio: float
     weight_decay: float
@@ -69,6 +70,7 @@ class RunConfig:
             max_length=int(raw["max_length"]),
             batch_size=int(raw["batch_size"]),
             learning_rate=float(raw["learning_rate"]),
+            head_learning_rate=float(raw["head_learning_rate"]),
             epochs=int(raw["epochs"]),
             warmup_ratio=float(raw["warmup_ratio"]),
             weight_decay=float(raw["weight_decay"]),
@@ -357,9 +359,25 @@ def run_seed(
     total_steps = len(loader) * config.epochs
     if total_steps == 0:
         raise ValueError("empty training set")
+    # One rate for a pretrained backbone and two freshly initialised heads means
+    # the heads crawl. At 3e-5 the slot head spent three epochs tagging every
+    # gold slot token as O, and only started moving once the schedule was nearly
+    # over.
+    head_parameters = [
+        *model.intent_head.parameters(),
+        *model.slot_head.parameters(),
+    ]
+    head_ids = {id(parameter) for parameter in head_parameters}
+    backbone_parameters = [
+        parameter
+        for parameter in model.parameters()
+        if id(parameter) not in head_ids
+    ]
     optimizer = AdamW(
-        model.parameters(),
-        lr=config.learning_rate,
+        [
+            {"params": backbone_parameters, "lr": config.learning_rate},
+            {"params": head_parameters, "lr": config.head_learning_rate},
+        ],
         weight_decay=config.weight_decay,
     )
     scheduler = get_linear_schedule_with_warmup(
