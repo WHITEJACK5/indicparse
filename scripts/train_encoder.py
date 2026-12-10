@@ -23,8 +23,10 @@ def main() -> None:
     parser.add_argument("--seeds", type=int, nargs="+", default=None)
     parser.add_argument("--train-limit", type=int, default=None)
     parser.add_argument("--eval-limit", type=int, default=None)
+    parser.add_argument("--eval-split", default=None)
     parser.add_argument("--epochs", type=int, default=None)
     parser.add_argument("--learning-rate", type=float, default=None)
+    parser.add_argument("--run-dir", type=Path, default=RUNS)
     args = parser.parse_args()
 
     config = RunConfig.from_yaml(args.config)
@@ -32,6 +34,8 @@ def main() -> None:
         config = replace(config, epochs=args.epochs)
     if args.learning_rate is not None:
         config = replace(config, learning_rate=args.learning_rate)
+    if args.eval_split is not None:
+        config = replace(config, eval_split=args.eval_split)
     seeds = tuple(args.seeds) if args.seeds else config.seeds
     tokenizer = AutoTokenizer.from_pretrained(config.model_name)
 
@@ -69,7 +73,7 @@ def main() -> None:
             tokenizer,
             intent2id,
             label2id,
-            RUNS / f"seed{seed}",
+            args.run_dir / f"seed{seed}",
         )
         overall = metrics["overall"]
         print(
