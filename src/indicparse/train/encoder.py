@@ -105,7 +105,7 @@ def make_loader(
     )
 
 
-def train_epoch(model, loader, optimizer, scheduler, device) -> dict:
+def train_epoch(model, loader, optimizer, scheduler, device, outside_id: int = 0) -> dict:
     model.train()
     intent_loss_fn = nn.CrossEntropyLoss()
     slot_loss_fn = nn.CrossEntropyLoss(ignore_index=IGNORE_INDEX)
@@ -113,6 +113,10 @@ def train_epoch(model, loader, optimizer, scheduler, device) -> dict:
     intent_total = 0.0
     slot_total = 0.0
     intent_correct = 0
+    slot_correct = 0
+    slot_seen = 0
+    slot_correct_inside = 0
+    slot_seen_inside = 0
     seen = 0
 
     for batch in loader:
@@ -135,11 +139,20 @@ def train_epoch(model, loader, optimizer, scheduler, device) -> dict:
         scheduler.step()
         optimizer.zero_grad(set_to_none=True)
 
+        with torch.no_grad():
+            intent_correct += int((intent_logits.argmax(-1) == intent_id).sum())
+            valid = label_ids != IGNORE_INDEX
+            slot_pred = slot_logits.argmax(-1)
+            slot_correct += int(((slot_pred == label_ids) & valid).sum())
+            slot_seen += int(valid.sum())
+            inside = valid & (label_ids != outside_id)
+            slot_correct_inside += int(((slot_pred == label_ids) & inside).sum())
+            slot_seen_inside += int(inside.sum())
+
         batch_size = input_ids.size(0)
         total_loss += float(loss.item()) * batch_size
         intent_total += float(intent_loss.item()) * batch_size
         slot_total += float(slot_loss.item()) * batch_size
-        intent_correct += int((intent_logits.argmax(-1) == intent_id).sum())
         seen += batch_size
 
     return {
@@ -147,6 +160,8 @@ def train_epoch(model, loader, optimizer, scheduler, device) -> dict:
         "intent_loss": intent_total / seen,
         "slot_loss": slot_total / seen,
         "intent_accuracy": intent_correct / seen,
+        "slot_accuracy": slot_correct / max(slot_seen, 1),
+        "slot_accuracy_non_o": slot_correct_inside / max(slot_seen_inside, 1),
     }
 
 def frame_of(record: dict, side: str) -> dict:
@@ -356,7 +371,9 @@ def run_seed(
     history: list[dict] = []
     started = time.perf_counter()
     for epoch in range(1, config.epochs + 1):
-        stats = train_epoch(model, loader, optimizer, scheduler, device)
+        stats = train_epoch(
+            model, loader, optimizer, scheduler, device, label2id[OUTSIDE]
+        )
         stats["epoch"] = epoch
         stats["seconds"] = round(time.perf_counter() - started, 1)
         history.append(stats)
@@ -364,7 +381,10 @@ def run_seed(
             f"seed {seed} epoch {epoch}/{config.epochs} "
             f"loss {stats['loss']:.4f} intent_loss {stats['intent_loss']:.4f} "
             f"slot_loss {stats['slot_loss']:.4f} "
-            f"train_intent {stats['intent_accuracy']:.4f} {stats['seconds']}s"
+            f"train_intent {stats['intent_accuracy']:.4f} "
+            f"slot_acc {stats['slot_accuracy']:.4f} "
+            f"slot_acc_non_o {stats['slot_accuracy_non_o']:.4f} "
+            f"{stats['seconds']}s"
         )
 
     records = evaluate(
