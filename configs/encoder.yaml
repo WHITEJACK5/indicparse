@@ -1,11 +1,12 @@
-# System 2: joint multilingual encoder, fine-tuned for intent + BIO slots.
-# One model for all three languages; metrics reported per language.
 model: google/muril-base-cased
 max_length: 64 # confirmed against the p99 in scripts/audit_alignment.py
 batch_size: 32
 learning_rate: 3.0e-5
-head_learning_rate: 1.0e-3
-epochs: 5
+# Heads at 1e-3 collapsed to the class prior within one epoch (intent 0.1294,
+# slot_f1 0.0040). The heads must move with the backbone, not ahead of it.
+# Kept as a separate key so the failed experiment is reproducible.
+head_learning_rate: 3.0e-5
+epochs: 10
 warmup_ratio: 0.1
 weight_decay: 0.01
 seeds: [13, 14, 15]
