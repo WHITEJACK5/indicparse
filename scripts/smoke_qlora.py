@@ -108,6 +108,23 @@ def batch_stream(encoded, micro_batch_size, pad_token_id, seed):
             yield collate_encoded(batch, pad_token_id)
         epoch += 1
 
+def install_dhir_cache_alias(base_model) -> None:
+    """Map transformers 5.27's `cache` kwarg to Dhir's `past_key_values`."""
+    cls = type(base_model)
+    if getattr(cls, "_indicparse_cache_alias", False):
+        return
+    original_forward = cls.forward
+
+    def forward_with_cache_alias(self, *args, cache=None, **kwargs):
+        if cache is not None and kwargs.get("past_key_values") is None:
+            kwargs["past_key_values"] = cache
+        return original_forward(self, *args, **kwargs)
+
+    forward_with_cache_alias.__name__ = original_forward.__name__
+    forward_with_cache_alias.__doc__ = original_forward.__doc__
+    cls.forward = forward_with_cache_alias
+    cls._indicparse_cache_alias = True
+
 
 def build_model(cfg, resume_from):
     model_cfg = cfg["model"]
@@ -130,6 +147,7 @@ def build_model(cfg, resume_from):
         dtype=compute_dtype,
         attn_implementation=str(model_cfg["attn_implementation"]),
     )
+    install_dhir_cache_alias(model)
     model.config.use_cache = False
     use_gc = bool(train_cfg["gradient_checkpointing"])
     model = prepare_model_for_kbit_training(
