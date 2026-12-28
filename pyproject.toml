@@ -16,6 +16,12 @@ dependencies = [
 train = [
     "torch>=2.15.0",
 ]
+qlora = [
+    "accelerate",
+    "bitsandbytes",
+    "mlflow-skinny",
+    "peft",
+]
 
 [dependency-groups]
 dev = [
