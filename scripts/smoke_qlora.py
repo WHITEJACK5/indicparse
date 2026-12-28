@@ -371,20 +371,26 @@ def main() -> None:
 
     with run_context as run:
         run_id = run.info.run_id
-        flat: dict[str, str] = {}
-        flatten_params("", cfg, flat)
-        flat["cli.max_steps"] = str(max_steps)
-        mlflow.log_params(flat)
-        mlflow.log_metrics(
-            {
-                "time/model_load_seconds": load_seconds,
-                "mem/load_allocated_gb": load_allocated_gb,
-                "mem/device_total_gb": device_total_gb,
-                "params/trainable": float(trainable),
-                "params/total": float(total),
-                "params/trainable_pct": 100.0 * trainable / total,
-            }
-        )
+        if saved_run_id is None:
+            flat: dict[str, str] = {}
+            flatten_params("", cfg, flat)
+            flat["cli.max_steps"] = str(max_steps)
+            mlflow.log_params(flat)
+            mlflow.log_metrics(
+                {
+                    "time/model_load_seconds": load_seconds,
+                    "mem/load_allocated_gb": load_allocated_gb,
+                    "mem/device_total_gb": device_total_gb,
+                    "params/trainable": float(trainable),
+                    "params/total": float(total),
+                    "params/trainable_pct": 100.0 * trainable / total,
+                }
+            )
+        else:
+            mlflow.log_metrics(
+                {"time/resume_load_seconds": load_seconds},
+                step=start_step,
+            )
 
         torch.cuda.reset_peak_memory_stats()
         stream = batch_stream(encoded, micro_batch_size, pad_id, seed)
