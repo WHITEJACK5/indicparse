@@ -1,0 +1,63 @@
+model:
+  id: zenteiq-ai/Dhir-2B
+  revision: 7cbe444cd1e45e25197cfa0f683b2cb575858169
+  trust_remote_code: true
+  attn_implementation: sdpa
+  compute_dtype: float16
+
+quantization:
+  load_in_4bit: true
+  bnb_4bit_quant_type: nf4
+  bnb_4bit_use_double_quant: true
+
+lora:
+  lora_dropout: 0.05
+  bias: "none"
+  task_type: CAUSAL_LM
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+  variants:
+    - name: r8
+      r: 8
+      lora_alpha: 16
+    - name: r16
+      r: 16
+      lora_alpha: 32
+    - name: r32
+      r: 32
+      lora_alpha: 64
+
+training:
+  epochs: 1
+  micro_batch_size: 2
+  gradient_accumulation_steps: 4
+  learning_rate: 0.0001
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  warmup_ratio: 0.03
+  lr_schedule: linear
+  max_length: 256
+  gradient_checkpointing: false
+  seed: 13
+  save_steps: 500
+  save_total_limit: 2
+  max_new_tokens: 160
+  generation_batch_size: 8
+
+evaluation:
+  split: validation
+  selection_metric: frame_em
+  tie_breakers:
+    - slot_f1
+    - intent_accuracy
+
+logging:
+  tracking_uri: file:/kaggle/working/mlruns
+  experiment_name: indicparse-qlora
+  log_every_steps: 50
+
+paths:
+  runs_dir: /kaggle/working/runs/qlora
