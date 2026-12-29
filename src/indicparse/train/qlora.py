@@ -620,7 +620,11 @@ def run_variant(
 
     from transformers import AutoTokenizer
 
-    tokenizer = AutoTokenizer.from_pretrained(config.model_id, revision=config.revision)
+    tokenizer = AutoTokenizer.from_pretrained(
+        config.model_id,
+        revision=config.revision,
+        trust_remote_code=config.trust_remote_code,
+    )
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
     pad_id = int(tokenizer.pad_token_id)
