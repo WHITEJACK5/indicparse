@@ -215,3 +215,44 @@ valid JSON, logged as run `fdf25558737c4ddaaa0ab7b040f6f33e`);
 `past_key_values`, and the corrected run `96c795af52a14b86a39c68fecb6707a3`
 (generation 6/6, `eval/json_validity=1.0`) is the D7 smoke record. Both runs are
 kept in the MLflow experiment `indicparse-qlora-smoke`.
+
+## System 3 - QLoRA fine-tuning and rank selection (D8-D9)
+
+Config: `configs/qlora.yaml` (commit `79be3ef`) - Split: validation (6,099 examples, 2,033 per locale) - Data: MASSIVE revision `ed58ac4`
+Base model: `zenteiq-ai/Dhir-2B` at revision `7cbe444cd1e45e25197cfa0f683b2cb575858169` (Apache-2.0), loaded 4-bit NF4 with double quantization (`compute_dtype: float16`, `attn_implementation: sdpa`). LoRA is applied to `q_proj,k_proj,v_proj,o_proj` (dropout 0.05, bias none, `lora_alpha = 2r`). Three pre-registered configurations (the maximum allowed) were trained before validation: r=8, 16 and 32. One epoch, micro batch 2, gradient accumulation 4, learning rate 1e-4, weight decay 0.01, max grad norm 1.0, 3% linear warmup then linear decay, `max_length` 256, seed 13, checkpoint every 500 steps (keep 2), `max_new_tokens` 160, `generation_batch_size` 8. Targets use the fixed `json_target` format. Test split untouched.
+
+All variants completed 4,317/4,317 steps on the 34,542 training examples (6 examples dropped by the final incomplete batch), on one Tesla T4 (14.56 GB). Runs were logged to MLflow experiment `indicparse-qlora`.
+
+| variant | r / alpha | trainable params (%) | train (s) | eval (s) | eval s/ex | train peak alloc / reserved (GB) | OOM skips / splits | MLflow run |
+| ------- | --------- | -------------------- | --------- | -------- | --------- | -------------------------------- | ------------------- | ---------- |
+| r8      | 8 / 16    | 3,211,264 (0.2786%)  | 5,845.3   | 3,037.6  | 0.4980    | 5.09 / 5.40                      | 0 / 0               | `1dcf4b6062774eeb9470025c567af0b8` |
+| r16     | 16 / 32   | 6,422,528 (0.5557%)  | 5,871.1   | 3,081.7  | 0.5053    | 5.14 / 5.45                      | 0 / 0               | `ae83af648dd644e9bfd16c756c2909a6` |
+| r32     | 32 / 64   | 12,845,056 (1.1052%) | 5,828.2   | 3,061.0  | 0.5019    | 5.23 / 5.55                      | 0 / 0               | `c5168443140642ddba7d05c40d60663d` |
+
+Validation results overall (n = 6,099):
+
+| variant | JSON validity | intent_acc | slot_f1 | frame_em | hallucinated slot rate |
+| ------- | ------------- | ---------- | ------- | -------- | ---------------------- |
+| r8      | 0.9998        | 0.8642     | 0.7311  | 0.6263   | 0.0035                 |
+| r16     | 0.9995        | 0.8693     | 0.7454  | 0.6390   | 0.0038                 |
+| r32     | 0.9997        | 0.8756     | 0.7540  | 0.6532   | 0.0038                 |
+
+Post-hoc hallucinated slot-value check: r8 had 21 hallucinated predicted slots across 20 examples (rate per predicted slot 0.003521, per example 0.003279); r16 had 23 across 23 examples (0.003847 / 0.003771); r32 had 23 across 23 examples (0.003817 / 0.003771).
+
+Per-language validation metrics (n = 2,033 per locale):
+
+| variant | locale | JSON validity | intent_acc | slot_f1 | frame_em | hallucinated slot rate |
+| ------- | ------ | ------------- | ---------- | ------- | -------- | ---------------------- |
+| r8      | en-US  | 0.9995        | 0.8790     | 0.7670  | 0.6621   | 0.0030                 |
+| r8      | hi-IN  | 1.0000        | 0.8637     | 0.7166  | 0.6188   | 0.0035                 |
+| r8      | te-IN  | 1.0000        | 0.8500     | 0.7094  | 0.5981   | 0.0040                 |
+| r16     | en-US  | 0.9990        | 0.8844     | 0.7883  | 0.6793   | 0.0025                 |
+| r16     | hi-IN  | 0.9995        | 0.8687     | 0.7277  | 0.6281   | 0.0030                 |
+| r16     | te-IN  | 1.0000        | 0.8549     | 0.7197  | 0.6094   | 0.0060                 |
+| r32     | en-US  | 0.9990        | 0.8883     | 0.7906  | 0.6886   | 0.0025                 |
+| r32     | hi-IN  | 1.0000        | 0.8751     | 0.7412  | 0.6444   | 0.0035                 |
+| r32     | te-IN  | 1.0000        | 0.8633     | 0.7300  | 0.6267   | 0.0055                 |
+
+Pre-registered selection on validation chose **`r32`** (highest `frame_em`, 0.653222, vs 0.638957 for r16 and 0.626332 for r8). No tie-breakers were needed (ordering: `frame_em`, then `slot_f1`, `intent_accuracy`, lower LoRA rank, name). `scripts/train_qlora.py --select` wrote `selection.json`. The test split was not evaluated and remains locked for the single D11 pass.
+
+Artifacts (`metrics.json`, `predictions.jsonl`, `adapter_config.json`, `adapter_model.safetensors`) for all three variants are preserved in the private Kaggle datasets `whitejack5/indicparse-qlora-r8-artifacts`, `whitejack5/indicparse-qlora-r16-artifacts` and `whitejack5/indicparse-qlora-r32-artifacts`; per-file sha256 matched after upload.
