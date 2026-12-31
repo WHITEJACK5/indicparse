@@ -1,0 +1,100 @@
+{"id":"cm_001","language":"hinglish","text":"yaar 6 baje ka alarm laga do please","intent":"alarm_set","slots":[{"slot":"time","value":"6 baje"}]}
+{"id":"cm_002","language":"hinglish","text":"Bengaluru ka weather kaisa hai yaar?","intent":"weather_query","slots":[{"slot":"place_name","value":"Bengaluru"}]}
+{"id":"cm_003","language":"hinglish","text":"mujhe soothing songs play karo yaar","intent":"play_music","slots":[{"slot":"music_descriptor","value":"soothing"}]}
+{"id":"cm_004","language":"hinglish","text":"kal 4 baje meeting schedule kar do please","intent":"calendar_set","slots":[{"slot":"date","value":"kal"},{"slot":"time","value":"4 baje"},{"slot":"event_name","value":"meeting"}]}
+{"id":"cm_005","language":"hinglish","text":"yaar ek mast joke sunao","intent":"general_joke","slots":[]}
+{"id":"cm_006","language":"hinglish","text":"25 plus 37 kitna hota hai?","intent":"qa_maths","slots":[]}
+{"id":"cm_007","language":"hinglish","text":"yaar ek pizza order kar do","intent":"takeaway_order","slots":[{"slot":"food_type","value":"pizza"}]}
+{"id":"cm_008","language":"hinglish","text":"volume up kar do please yaar","intent":"audio_volume_up","slots":[]}
+{"id":"cm_009","language":"hinglish","text":"mujhe airport tak taxi book karni hai","intent":"transport_taxi","slots":[{"slot":"place_name","value":"airport"},{"slot":"transport_type","value":"taxi"}]}
+{"id":"cm_010","language":"hinglish","text":"yaar algorithm ka definition batao","intent":"qa_definition","slots":[{"slot":"definition_word","value":"algorithm"}]}
+{"id":"cm_011","language":"hinglish","text":"yaar mere phone mein kitne alarms set hain?","intent":"alarm_query","slots":[]}
+{"id":"cm_012","language":"hinglish","text":"abhi time kya ho raha hai yaar?","intent":"datetime_query","slots":[]}
+{"id":"cm_013","language":"hinglish","text":"bedroom ki light on kar do please","intent":"iot_hue_lighton","slots":[{"slot":"house_place","value":"bedroom"},{"slot":"device_type","value":"light"}]}
+{"id":"cm_014","language":"hinglish","text":"mujhe ek comedy movie recommend karo yaar","intent":"recommendation_movies","slots":[{"slot":"movie_type","value":"comedy"}]}
+{"id":"cm_015","language":"hinglish","text":"mere inbox mein koi naya email aaya hai kya?","intent":"email_query","slots":[{"slot":"email_folder","value":"inbox"}]}
+{"id":"cm_016","language":"hinglish","text":"yaar paneer ki recipe batao","intent":"cooking_recipe","slots":[{"slot":"ingredient","value":"paneer"}]}
+{"id":"cm_017","language":"hinglish","text":"MG Road par traffic kaisa chal raha hai?","intent":"transport_traffic","slots":[{"slot":"place_name","value":"MG Road"}]}
+{"id":"cm_018","language":"hinglish","text":"yaar technology news sunao please","intent":"news_query","slots":[{"slot":"news_topic","value":"technology"}]}
+{"id":"cm_019","language":"hinglish","text":"mere shopping list mein kya kya hai?","intent":"lists_query","slots":[{"slot":"list_name","value":"shopping list"}]}
+{"id":"cm_020","language":"hinglish","text":"yaar mere timeline par ek post daal do","intent":"social_post","slots":[]}
+{"id":"cm_021","language":"hinglish","text":"yaar volume down kar do please","intent":"audio_volume_down","slots":[]}
+{"id":"cm_022","language":"hinglish","text":"please phone ko mute kar do yaar","intent":"audio_volume_mute","slots":[]}
+{"id":"cm_023","language":"hinglish","text":"yaar kal ki meeting calendar se hata do","intent":"calendar_remove","slots":[{"slot":"date","value":"kal"},{"slot":"event_name","value":"meeting"}]}
+{"id":"cm_024","language":"hinglish","text":"hello yaar kaise ho tum?","intent":"general_greet","slots":[]}
+{"id":"cm_025","language":"hinglish","text":"yaar mujhe ek audiobook sunna hai","intent":"play_audiobook","slots":[]}
+{"id":"cm_026","language":"hinglish","text":"yaar mera pizza order kahan hai?","intent":"takeaway_query","slots":[{"slot":"food_type","value":"pizza"}]}
+{"id":"cm_027","language":"hinglish","text":"yaar Delhi jaane ki train ticket book karo","intent":"transport_ticket","slots":[{"slot":"place_name","value":"Delhi"},{"slot":"transport_type","value":"train"}]}
+{"id":"cm_028","language":"hinglish","text":"yaar koi acchi coffee shop suggest karo","intent":"recommendation_locations","slots":[{"slot":"business_type","value":"coffee shop"}]}
+{"id":"cm_029","language":"hinglish","text":"yaar paneer mein kitni calories hoti hain?","intent":"cooking_query","slots":[{"slot":"ingredient","value":"paneer"}]}
+{"id":"cm_030","language":"hinglish","text":"yaar FM 98.3 laga do","intent":"play_radio","slots":[{"slot":"radio_name","value":"FM 98.3"}]}
+{"id":"cm_031","language":"hinglish","text":"yaar mera alarm hata do please","intent":"alarm_remove","slots":[]}
+{"id":"cm_032","language":"hinglish","text":"mere calendar mein aaj ka schedule kya hai?","intent":"calendar_query","slots":[{"slot":"date","value":"aaj"}]}
+{"id":"cm_033","language":"hinglish","text":"yaar kitchen ki lights band kar do","intent":"iot_hue_lightoff","slots":[{"slot":"house_place","value":"kitchen"},{"slot":"device_type","value":"lights"}]}
+{"id":"cm_034","language":"hinglish","text":"yaar mujhe yeh song bahut pasand hai","intent":"music_likeness","slots":[]}
+{"id":"cm_035","language":"hinglish","text":"yaar test@example.com par ek email bhej do","intent":"email_sendemail","slots":[{"slot":"email_address","value":"test@example.com"}]}
+{"id":"cm_036","language":"hinglish","text":"yaar Ludo khelo mere saath","intent":"play_game","slots":[{"slot":"game_name","value":"Ludo"}]}
+{"id":"cm_037","language":"hinglish","text":"yaar airport jaane ke liye kaunsi bus hai?","intent":"transport_query","slots":[{"slot":"place_name","value":"airport"},{"slot":"transport_type","value":"bus"}]}
+{"id":"cm_038","language":"hinglish","text":"yaar dollar ka rate kitna hai?","intent":"qa_currency","slots":[{"slot":"currency_name","value":"dollar"}]}
+{"id":"cm_039","language":"hinglish","text":"yaar coffee bana do please","intent":"iot_coffee","slots":[]}
+{"id":"cm_040","language":"hinglish","text":"yaar bore ho raha hoon, kuch mast batao","intent":"general_quirky","slots":[]}
+{"id":"cm_041","language":"hinglish","text":"yaar mere contacts mein test@example.com add kar do","intent":"email_addcontact","slots":[{"slot":"email_address","value":"test@example.com"}]}
+{"id":"cm_042","language":"hinglish","text":"yaar light ka color blue kar do","intent":"iot_hue_lightchange","slots":[{"slot":"device_type","value":"light"},{"slot":"color_type","value":"blue"}]}
+{"id":"cm_043","language":"hinglish","text":"yaar living room ki light dim kar do","intent":"iot_hue_lightdim","slots":[{"slot":"house_place","value":"living room"},{"slot":"device_type","value":"light"}]}
+{"id":"cm_044","language":"hinglish","text":"yaar bedroom ka heater on kar do","intent":"iot_wemo_on","slots":[{"slot":"house_place","value":"bedroom"},{"slot":"device_type","value":"heater"}]}
+{"id":"cm_045","language":"hinglish","text":"yaar shopping list bana do please","intent":"lists_createoradd","slots":[{"slot":"list_name","value":"shopping list"}]}
+{"id":"cm_046","language":"hinglish","text":"yaar Infosys ka share price kya hai?","intent":"qa_stock","slots":[{"slot":"business_name","value":"Infosys"}]}
+{"id":"cm_047","language":"hinglish","text":"yaar mujhe yeh song bilkul pasand nahi","intent":"music_dislikeness","slots":[]}
+{"id":"cm_048","language":"hinglish","text":"yaar yeh kaunsa song chal raha hai?","intent":"music_query","slots":[]}
+{"id":"cm_049","language":"hinglish","text":"yaar mujhe ek podcast sunna hai","intent":"play_podcasts","slots":[]}
+{"id":"cm_050","language":"hinglish","text":"yaar mere last post par kitne likes aaye?","intent":"social_query","slots":[]}
+{"id":"cm_051","language":"telugu-english","text":"నాకు 6 గంటలకు alarm పెట్టండి","intent":"alarm_set","slots":[{"slot":"time","value":"6 గంటలకు"}]}
+{"id":"cm_052","language":"telugu-english","text":"Bengaluru లో weather ఎలా ఉంది?","intent":"weather_query","slots":[{"slot":"place_name","value":"Bengaluru"}]}
+{"id":"cm_053","language":"telugu-english","text":"నాకు happy songs play చేయండి","intent":"play_music","slots":[{"slot":"music_descriptor","value":"happy"}]}
+{"id":"cm_054","language":"telugu-english","text":"రేపు 4 గంటలకు meeting schedule చేయండి","intent":"calendar_set","slots":[{"slot":"date","value":"రేపు"},{"slot":"time","value":"4 గంటలకు"},{"slot":"event_name","value":"meeting"}]}
+{"id":"cm_055","language":"telugu-english","text":"ఒక మంచి joke చెప్పండి","intent":"general_joke","slots":[]}
+{"id":"cm_056","language":"telugu-english","text":"25 plus 37 ఎంత అవుతుంది?","intent":"qa_maths","slots":[]}
+{"id":"cm_057","language":"telugu-english","text":"ఒక pizza order చేయండి","intent":"takeaway_order","slots":[{"slot":"food_type","value":"pizza"}]}
+{"id":"cm_058","language":"telugu-english","text":"volume కొంచెం up చేయండి","intent":"audio_volume_up","slots":[{"slot":"change_amount","value":"కొంచెం"}]}
+{"id":"cm_059","language":"telugu-english","text":"నాకు airport కి taxi book చేయండి","intent":"transport_taxi","slots":[{"slot":"place_name","value":"airport"},{"slot":"transport_type","value":"taxi"}]}
+{"id":"cm_060","language":"telugu-english","text":"algorithm అంటే ఏమిటి?","intent":"qa_definition","slots":[{"slot":"definition_word","value":"algorithm"}]}
+{"id":"cm_061","language":"telugu-english","text":"నా phone లో ఎన్ని alarms ఉన్నాయి?","intent":"alarm_query","slots":[]}
+{"id":"cm_062","language":"telugu-english","text":"ఇప్పుడు time ఎంత?","intent":"datetime_query","slots":[]}
+{"id":"cm_063","language":"telugu-english","text":"bedroom లో light on చేయండి","intent":"iot_hue_lighton","slots":[{"slot":"house_place","value":"bedroom"},{"slot":"device_type","value":"light"}]}
+{"id":"cm_064","language":"telugu-english","text":"ఒక comedy movie suggest చేయండి","intent":"recommendation_movies","slots":[{"slot":"movie_type","value":"comedy"}]}
+{"id":"cm_065","language":"telugu-english","text":"నా inbox లో కొత్త email ఉందా?","intent":"email_query","slots":[{"slot":"email_folder","value":"inbox"}]}
+{"id":"cm_066","language":"telugu-english","text":"నాకు paneer recipe చెప్పండి","intent":"cooking_recipe","slots":[{"slot":"ingredient","value":"paneer"}]}
+{"id":"cm_067","language":"telugu-english","text":"MG Road లో traffic ఎలా ఉంది?","intent":"transport_traffic","slots":[{"slot":"place_name","value":"MG Road"}]}
+{"id":"cm_068","language":"telugu-english","text":"నాకు technology news చెప్పండి","intent":"news_query","slots":[{"slot":"news_topic","value":"technology"}]}
+{"id":"cm_069","language":"telugu-english","text":"నా shopping list లో ఏమున్నాయి?","intent":"lists_query","slots":[{"slot":"list_name","value":"shopping list"}]}
+{"id":"cm_070","language":"telugu-english","text":"నా timeline లో ఒక post పెట్టండి","intent":"social_post","slots":[]}
+{"id":"cm_071","language":"telugu-english","text":"volume కొంచెం down చేయండి","intent":"audio_volume_down","slots":[{"slot":"change_amount","value":"కొంచెం"}]}
+{"id":"cm_072","language":"telugu-english","text":"దయచేసి phone mute చేయండి","intent":"audio_volume_mute","slots":[]}
+{"id":"cm_073","language":"telugu-english","text":"రేపు ఉన్న meeting calendar నుంచి తీసేయండి","intent":"calendar_remove","slots":[{"slot":"date","value":"రేపు"},{"slot":"event_name","value":"meeting"}]}
+{"id":"cm_074","language":"telugu-english","text":"hello, ఎలా ఉన్నారు?","intent":"general_greet","slots":[]}
+{"id":"cm_075","language":"telugu-english","text":"ఒక audiobook play చేయండి","intent":"play_audiobook","slots":[]}
+{"id":"cm_076","language":"telugu-english","text":"నా pizza order ఎక్కడ ఉంది?","intent":"takeaway_query","slots":[{"slot":"food_type","value":"pizza"}]}
+{"id":"cm_077","language":"telugu-english","text":"Delhi కి train ticket book చేయండి","intent":"transport_ticket","slots":[{"slot":"place_name","value":"Delhi"},{"slot":"transport_type","value":"train"}]}
+{"id":"cm_078","language":"telugu-english","text":"ఒక మంచి coffee shop suggest చేయండి","intent":"recommendation_locations","slots":[{"slot":"business_type","value":"coffee shop"}]}
+{"id":"cm_079","language":"telugu-english","text":"milk లో ఎన్ని calories ఉన్నాయి?","intent":"cooking_query","slots":[{"slot":"ingredient","value":"milk"}]}
+{"id":"cm_080","language":"telugu-english","text":"FM 98.3 play చేయండి","intent":"play_radio","slots":[{"slot":"radio_name","value":"FM 98.3"}]}
+{"id":"cm_081","language":"telugu-english","text":"నా alarm తీసేయండి","intent":"alarm_remove","slots":[]}
+{"id":"cm_082","language":"telugu-english","text":"నా calendar లో ఈరోజు schedule ఏమిటి?","intent":"calendar_query","slots":[{"slot":"date","value":"ఈరోజు"}]}
+{"id":"cm_083","language":"telugu-english","text":"kitchen లో lights off చేయండి","intent":"iot_hue_lightoff","slots":[{"slot":"house_place","value":"kitchen"},{"slot":"device_type","value":"lights"}]}
+{"id":"cm_084","language":"telugu-english","text":"నాకు ఈ song చాలా ఇష్టం","intent":"music_likeness","slots":[]}
+{"id":"cm_085","language":"telugu-english","text":"test@example.com కి ఒక email పంపండి","intent":"email_sendemail","slots":[{"slot":"email_address","value":"test@example.com"}]}
+{"id":"cm_086","language":"telugu-english","text":"మనం Ludo ఆడదాం","intent":"play_game","slots":[{"slot":"game_name","value":"Ludo"}]}
+{"id":"cm_087","language":"telugu-english","text":"airport కి వెళ్లే bus ఎప్పుడు ఉంటుంది?","intent":"transport_query","slots":[{"slot":"place_name","value":"airport"},{"slot":"transport_type","value":"bus"}]}
+{"id":"cm_088","language":"telugu-english","text":"dollar rate ఎంత ఉంది?","intent":"qa_currency","slots":[{"slot":"currency_name","value":"dollar"}]}
+{"id":"cm_089","language":"telugu-english","text":"నాకు ఒక coffee కావాలి","intent":"iot_coffee","slots":[]}
+{"id":"cm_090","language":"telugu-english","text":"నాకు bore అవుతోంది, ఏదైనా interesting చెప్పండి","intent":"general_quirky","slots":[]}
+{"id":"cm_091","language":"telugu-english","text":"నా contacts లో test@example.com add చేయండి","intent":"email_addcontact","slots":[{"slot":"email_address","value":"test@example.com"}]}
+{"id":"cm_092","language":"telugu-english","text":"light color ని blue గా మార్చండి","intent":"iot_hue_lightchange","slots":[{"slot":"device_type","value":"light"},{"slot":"color_type","value":"blue"}]}
+{"id":"cm_093","language":"telugu-english","text":"living room light dim చేయండి","intent":"iot_hue_lightdim","slots":[{"slot":"house_place","value":"living room"},{"slot":"device_type","value":"light"}]}
+{"id":"cm_094","language":"telugu-english","text":"bedroom heater on చేయండి","intent":"iot_wemo_on","slots":[{"slot":"house_place","value":"bedroom"},{"slot":"device_type","value":"heater"}]}
+{"id":"cm_095","language":"telugu-english","text":"shopping list create చేయండి","intent":"lists_createoradd","slots":[{"slot":"list_name","value":"shopping list"}]}
+{"id":"cm_096","language":"telugu-english","text":"Infosys share price ఎంత?","intent":"qa_stock","slots":[{"slot":"business_name","value":"Infosys"}]}
+{"id":"cm_097","language":"telugu-english","text":"నాకు ఈ song అస్సలు నచ్చదు","intent":"music_dislikeness","slots":[]}
+{"id":"cm_098","language":"telugu-english","text":"ఇది ఏ song?","intent":"music_query","slots":[]}
+{"id":"cm_099","language":"telugu-english","text":"ఒక podcast play చేయండి","intent":"play_podcasts","slots":[]}
+{"id":"cm_100","language":"telugu-english","text":"నా last post కి ఎన్ని likes వచ్చాయి?","intent":"social_query","slots":[]}

@@ -256,3 +256,30 @@ Per-language validation metrics (n = 2,033 per locale):
 Pre-registered selection on validation chose **`r32`** (highest `frame_em`, 0.653222, vs 0.638957 for r16 and 0.626332 for r8). No tie-breakers were needed (ordering: `frame_em`, then `slot_f1`, `intent_accuracy`, lower LoRA rank, name). `scripts/train_qlora.py --select` wrote `selection.json`. The test split was not evaluated and remains locked for the single D11 pass.
 
 Artifacts (`metrics.json`, `predictions.jsonl`, `adapter_config.json`, `adapter_model.safetensors`) for all three variants are preserved in the private Kaggle datasets `whitejack5/indicparse-qlora-r8-artifacts`, `whitejack5/indicparse-qlora-r16-artifacts` and `whitejack5/indicparse-qlora-r32-artifacts`; per-file sha256 matched after upload.
+
+## Code-mixed evaluation set (D6)
+
+Files: `data/codemixed/codemixed.jsonl`, `data/codemixed/blind30.jsonl`, `data/codemixed/independent_labels.ai-proxy.jsonl`; protocol `docs/codemixed_protocol.md`; labeler guide `docs/codemixed_labeling_guide.md`.
+
+Dataset: 100 original code-mixed utterances (50 `hinglish` in Latin script, 50 `telugu-english` with Telugu script and English tokens), using the closed MASSIVE ontology (60 intents, 55 slot types). `scripts/check_codemixed.py --labels data/codemixed/independent_labels.ai-proxy.jsonl` validates 100 records, 50/50 languages, and 30 independent labels. Dataset frozen before any system output was viewed; no system has been scored on this set (single pass after the D11 freeze).
+
+Frozen SHA-256 checksums:
+
+- `data/codemixed/codemixed.jsonl`: `444A96B1D708B8D33D3406DB8035E801F0B48859AFB84EB284D74D488F831D10`
+- `data/codemixed/blind30.jsonl`: `8C637ECD1DB7A0E6EE9B42FB510C5CB20907F1EA114F57903FE233688DFE6404`
+- `data/codemixed/independent_labels.ai-proxy.jsonl`: `32535E78A73E63CF54C5360FDD951894B46C643B5292494F6F35B3D0984BEC00`
+
+**Provenance deviations (must be disclosed in the final audit and limitations):**
+
+1. **Authorship:** the 100 utterances were AI-drafted at the project owner's request and saved/accepted by the owner. They are original and not copied or translated from MASSIVE, but they were not literally hand-written by the owner.
+2. **Second annotator:** no human friend or other second person was available. The 30 blind items were labeled by a fresh independent AI annotator session that received only the blind items and the ontology and had no access to owner labels, model outputs, or repository files. Its output is stored as `independent_labels.ai-proxy.jsonl` (not `independent_labels.jsonl`). The canonical "ask one friend to label 30 independently" requirement therefore remains **PARTIAL/UNMET**; these numbers are AI-surrogate agreement, not human inter-annotator agreement and must not be reported as human IAA.
+
+**Agreement (AI surrogate, not human IAA; owner labels as reference, 30 blind items):**
+
+| Group | n | Intent agreement | Cohen's kappa | Frame exact | Slot-set exact | Slot-pair micro F1 | TP / FP / FN |
+| --------------- | -- | ---------------- | ------------- | ----------- | -------------- | ------------------ | ------------ |
+| Overall | 30 | 0.9667 | 0.9649 | 0.7000 | 0.7000 | 0.8438 | 27 / 9 / 1 |
+| Hinglish | 15 | 1.0000 | 1.0000 | 0.7333 | 0.7333 | 0.8824 | 15 / 4 / 0 |
+| Telugu-English | 15 | 0.9333 | 0.9289 | 0.6667 | 0.6667 | 0.8000 | 12 / 5 / 1 |
+
+Disagreements are mainly extra slots marked by the surrogate (e.g. `song`, `coffee`, `abhi` as slot values) plus one intent-and-slot disagreement (`cm_079`). Surrogate labels were left unedited. A human second labeler can replace the proxy before the single D11 scoring pass and agreement can be recomputed.

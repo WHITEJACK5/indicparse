@@ -93,10 +93,49 @@ Generate blind sheet:
 
 ## Freeze checklist
 
-- [ ] 100 records pass `check_codemixed.py` final gate with 50/50 languages.
+- [x] 100 records pass `check_codemixed.py` validation with 50/50 languages
+      (validated with the surrogate labels file via `--labels`).
 - [ ] `blind30.jsonl` generated and given to the friend; friend labels returned
-      as `independent_labels.jsonl` with 30 records.
-- [ ] Agreement report pasted into `docs/results.md` (or saved beside the data).
-- [ ] SHA-256 checksums of `codemixed.jsonl` and `independent_labels.jsonl`
+      as `independent_labels.jsonl` with 30 records. **NOT MET** — no human
+      second person was available; an AI proxy file was used instead (see
+      Execution record below).
+- [x] Agreement report recorded in `docs/results.md` (AI-proxy agreement only;
+      not human inter-annotator agreement).
+- [x] SHA-256 checksums of `codemixed.jsonl` and the surrogate labels file
       recorded before the single scoring pass.
-- [ ] No model was trained, prompted, tuned or scored on these files before freeze.
+- [x] No model was trained, prompted, tuned or scored on these files before freeze.
+
+## Execution record (31 December 2026)
+
+This section records what actually happened; the frozen decisions above were
+not changed.
+
+- Dataset validation passed: 100 records, 50 `hinglish` / 50 `telugu-english`,
+  closed MASSIVE ontology (60 intents, 55 slot types), 30 independent labels.
+  Command:
+  `.\.venv\Scripts\python.exe scripts\check_codemixed.py --labels data\codemixed\independent_labels.ai-proxy.jsonl`
+- Freeze hashes (SHA-256):
+  - `data/codemixed/codemixed.jsonl`: `444A96B1D708B8D33D3406DB8035E801F0B48859AFB84EB284D74D488F831D10`
+  - `data/codemixed/blind30.jsonl`: `8C637ECD1DB7A0E6EE9B42FB510C5CB20907F1EA114F57903FE233688DFE6404`
+  - `data/codemixed/independent_labels.ai-proxy.jsonl`: `32535E78A73E63CF54C5360FDD951894B46C643B5292494F6F35B3D0984BEC00`
+- Owner labels were frozen before any model output on this set was viewed. No
+  system has been scored on the code-mixed set yet.
+- **Deviation 1 (authorship):** at the project owner's request, the 100
+  utterances were produced as AI-assisted drafts and saved/accepted by the
+  owner rather than written word-for-word by hand. They are original and not
+  copied or translated from MASSIVE, but this does not meet the literal
+  "hand-written" / "written and labelled by the project owner" wording.
+- **Deviation 2 (second annotator):** no human friend or other second person
+  was available. The 30 blind items in `blind30.jsonl` were labeled by a fresh
+  independent AI annotator session that received only the blind items and the
+  label ontology and had no access to owner labels, model outputs, or
+  repository files. Its labels are stored as
+  `data/codemixed/independent_labels.ai-proxy.jsonl`, not as
+  `independent_labels.jsonl`.
+- **Consequence:** the agreement numbers in `docs/results.md` are AI-surrogate
+  agreement, not human inter-annotator agreement. The canonical "ask one friend
+  to label 30 independently" requirement remains unmet and must be reported in
+  the final compliance audit and limitations. If a human second labeler becomes
+  available before the single D11 scoring pass, their labels can be saved as
+  `data/codemixed/independent_labels.jsonl` and agreement recomputed; until
+  then, no human inter-annotator agreement claim is made.

@@ -1,0 +1,30 @@
+{"id": "cm_005", "intent": "general_joke", "slots": [{"slot": "joke_type", "value": "mast joke"}]}
+{"id": "cm_009", "intent": "transport_taxi", "slots": [{"slot": "place_name", "value": "airport"}, {"slot": "transport_type", "value": "taxi"}]}
+{"id": "cm_010", "intent": "qa_definition", "slots": [{"slot": "definition_word", "value": "algorithm"}]}
+{"id": "cm_012", "intent": "datetime_query", "slots": [{"slot": "timeofday", "value": "abhi"}]}
+{"id": "cm_014", "intent": "recommendation_movies", "slots": [{"slot": "movie_type", "value": "comedy"}]}
+{"id": "cm_015", "intent": "email_query", "slots": [{"slot": "email_folder", "value": "inbox"}]}
+{"id": "cm_017", "intent": "transport_traffic", "slots": [{"slot": "place_name", "value": "MG Road"}]}
+{"id": "cm_019", "intent": "lists_query", "slots": [{"slot": "list_name", "value": "shopping list"}]}
+{"id": "cm_035", "intent": "email_sendemail", "slots": [{"slot": "email_address", "value": "test@example.com"}]}
+{"id": "cm_042", "intent": "iot_hue_lightchange", "slots": [{"slot": "device_type", "value": "light"}, {"slot": "color_type", "value": "blue"}]}
+{"id": "cm_043", "intent": "iot_hue_lightdim", "slots": [{"slot": "house_place", "value": "living room"}, {"slot": "device_type", "value": "light"}]}
+{"id": "cm_044", "intent": "iot_wemo_on", "slots": [{"slot": "house_place", "value": "bedroom"}, {"slot": "device_type", "value": "heater"}]}
+{"id": "cm_046", "intent": "qa_stock", "slots": [{"slot": "business_name", "value": "Infosys"}]}
+{"id": "cm_047", "intent": "music_dislikeness", "slots": [{"slot": "media_type", "value": "song"}]}
+{"id": "cm_048", "intent": "music_query", "slots": [{"slot": "media_type", "value": "song"}]}
+{"id": "cm_051", "intent": "alarm_set", "slots": [{"slot": "time", "value": "6 గంటలకు"}, {"slot": "alarm_type", "value": "alarm"}]}
+{"id": "cm_052", "intent": "weather_query", "slots": [{"slot": "place_name", "value": "Bengaluru"}]}
+{"id": "cm_056", "intent": "qa_maths", "slots": []}
+{"id": "cm_059", "intent": "transport_taxi", "slots": [{"slot": "place_name", "value": "airport"}, {"slot": "transport_type", "value": "taxi"}]}
+{"id": "cm_060", "intent": "qa_definition", "slots": [{"slot": "definition_word", "value": "algorithm"}]}
+{"id": "cm_067", "intent": "transport_traffic", "slots": [{"slot": "place_name", "value": "MG Road"}]}
+{"id": "cm_068", "intent": "news_query", "slots": [{"slot": "news_topic", "value": "technology"}]}
+{"id": "cm_069", "intent": "lists_query", "slots": [{"slot": "list_name", "value": "shopping list"}]}
+{"id": "cm_078", "intent": "recommendation_locations", "slots": [{"slot": "business_type", "value": "coffee shop"}]}
+{"id": "cm_079", "intent": "qa_factoid", "slots": [{"slot": "food_type", "value": "milk"}]}
+{"id": "cm_089", "intent": "iot_coffee", "slots": [{"slot": "coffee_type", "value": "coffee"}]}
+{"id": "cm_094", "intent": "iot_wemo_on", "slots": [{"slot": "house_place", "value": "bedroom"}, {"slot": "device_type", "value": "heater"}]}
+{"id": "cm_096", "intent": "qa_stock", "slots": [{"slot": "business_name", "value": "Infosys"}]}
+{"id": "cm_097", "intent": "music_dislikeness", "slots": [{"slot": "media_type", "value": "song"}]}
+{"id": "cm_098", "intent": "music_query", "slots": [{"slot": "media_type", "value": "song"}]}
