@@ -1,0 +1,1401 @@
+{
+  "system": "prompted_frontier",
+  "stage": "D10_validation_frozen",
+  "created_at_utc": "2027-01-01T06:46:29+00:00",
+  "provider": "cohere",
+  "model": "command-a-plus-05-2026",
+  "endpoint": "https://api.cohere.ai/v2/chat",
+  "prompt_version": "prompted-v1",
+  "split": "validation",
+  "config_sha256": "F6F48872687C07B4F2668B90691F5684A48742DDC0A68E7CF77058606B54C3AB",
+  "system_prompt_sha256": "05668E10B780F0D74B28C7193AA055A015695E9025E9573499F9770ABB15F781",
+  "system_role": "system",
+  "ontology": {
+    "n_intents": 60,
+    "n_slots": 55,
+    "sha256": "5C774E5FE3F1285D02F4BFA3606355932F066A1D5F0FC1D4900BE3737F1D056B"
+  },
+  "few_shot": {
+    "per_language": 5,
+    "seed": 13,
+    "n": 15,
+    "sha256": "D73D5F94F907485A295D2F7D4DE4D128E25D2E4E552D907A3B50CD745B23A00E",
+    "items": [
+      {
+        "locale": "en-US",
+        "id": "14438"
+      },
+      {
+        "locale": "en-US",
+        "id": "14974"
+      },
+      {
+        "locale": "en-US",
+        "id": "5785"
+      },
+      {
+        "locale": "en-US",
+        "id": "5925"
+      },
+      {
+        "locale": "en-US",
+        "id": "9449"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "13026"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "5101"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "7906"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "8534"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "9120"
+      },
+      {
+        "locale": "te-IN",
+        "id": "12457"
+      },
+      {
+        "locale": "te-IN",
+        "id": "13453"
+      },
+      {
+        "locale": "te-IN",
+        "id": "1397"
+      },
+      {
+        "locale": "te-IN",
+        "id": "5645"
+      },
+      {
+        "locale": "te-IN",
+        "id": "8812"
+      }
+    ]
+  },
+  "sample": {
+    "per_locale": 100,
+    "seed": 13,
+    "n": 300,
+    "sha256": "BE48D1FD79C1D1F2174FAE8E29967DB71721FFCAA480771FE2D2B85441305A77",
+    "items": [
+      {
+        "locale": "en-US",
+        "id": "10237"
+      },
+      {
+        "locale": "en-US",
+        "id": "10458"
+      },
+      {
+        "locale": "en-US",
+        "id": "11"
+      },
+      {
+        "locale": "en-US",
+        "id": "11182"
+      },
+      {
+        "locale": "en-US",
+        "id": "11711"
+      },
+      {
+        "locale": "en-US",
+        "id": "11851"
+      },
+      {
+        "locale": "en-US",
+        "id": "11928"
+      },
+      {
+        "locale": "en-US",
+        "id": "12006"
+      },
+      {
+        "locale": "en-US",
+        "id": "12095"
+      },
+      {
+        "locale": "en-US",
+        "id": "12168"
+      },
+      {
+        "locale": "en-US",
+        "id": "12174"
+      },
+      {
+        "locale": "en-US",
+        "id": "1257"
+      },
+      {
+        "locale": "en-US",
+        "id": "12617"
+      },
+      {
+        "locale": "en-US",
+        "id": "127"
+      },
+      {
+        "locale": "en-US",
+        "id": "12711"
+      },
+      {
+        "locale": "en-US",
+        "id": "12904"
+      },
+      {
+        "locale": "en-US",
+        "id": "13076"
+      },
+      {
+        "locale": "en-US",
+        "id": "13271"
+      },
+      {
+        "locale": "en-US",
+        "id": "13349"
+      },
+      {
+        "locale": "en-US",
+        "id": "13384"
+      },
+      {
+        "locale": "en-US",
+        "id": "1365"
+      },
+      {
+        "locale": "en-US",
+        "id": "13710"
+      },
+      {
+        "locale": "en-US",
+        "id": "13788"
+      },
+      {
+        "locale": "en-US",
+        "id": "13806"
+      },
+      {
+        "locale": "en-US",
+        "id": "13812"
+      },
+      {
+        "locale": "en-US",
+        "id": "13816"
+      },
+      {
+        "locale": "en-US",
+        "id": "14069"
+      },
+      {
+        "locale": "en-US",
+        "id": "14156"
+      },
+      {
+        "locale": "en-US",
+        "id": "14343"
+      },
+      {
+        "locale": "en-US",
+        "id": "14380"
+      },
+      {
+        "locale": "en-US",
+        "id": "14393"
+      },
+      {
+        "locale": "en-US",
+        "id": "14731"
+      },
+      {
+        "locale": "en-US",
+        "id": "15207"
+      },
+      {
+        "locale": "en-US",
+        "id": "15374"
+      },
+      {
+        "locale": "en-US",
+        "id": "15375"
+      },
+      {
+        "locale": "en-US",
+        "id": "15466"
+      },
+      {
+        "locale": "en-US",
+        "id": "15559"
+      },
+      {
+        "locale": "en-US",
+        "id": "16027"
+      },
+      {
+        "locale": "en-US",
+        "id": "16582"
+      },
+      {
+        "locale": "en-US",
+        "id": "16586"
+      },
+      {
+        "locale": "en-US",
+        "id": "16611"
+      },
+      {
+        "locale": "en-US",
+        "id": "16726"
+      },
+      {
+        "locale": "en-US",
+        "id": "16774"
+      },
+      {
+        "locale": "en-US",
+        "id": "16821"
+      },
+      {
+        "locale": "en-US",
+        "id": "1688"
+      },
+      {
+        "locale": "en-US",
+        "id": "16945"
+      },
+      {
+        "locale": "en-US",
+        "id": "17076"
+      },
+      {
+        "locale": "en-US",
+        "id": "2118"
+      },
+      {
+        "locale": "en-US",
+        "id": "2621"
+      },
+      {
+        "locale": "en-US",
+        "id": "2720"
+      },
+      {
+        "locale": "en-US",
+        "id": "2790"
+      },
+      {
+        "locale": "en-US",
+        "id": "2963"
+      },
+      {
+        "locale": "en-US",
+        "id": "3018"
+      },
+      {
+        "locale": "en-US",
+        "id": "3177"
+      },
+      {
+        "locale": "en-US",
+        "id": "3713"
+      },
+      {
+        "locale": "en-US",
+        "id": "3895"
+      },
+      {
+        "locale": "en-US",
+        "id": "3941"
+      },
+      {
+        "locale": "en-US",
+        "id": "3972"
+      },
+      {
+        "locale": "en-US",
+        "id": "4421"
+      },
+      {
+        "locale": "en-US",
+        "id": "4501"
+      },
+      {
+        "locale": "en-US",
+        "id": "4545"
+      },
+      {
+        "locale": "en-US",
+        "id": "4696"
+      },
+      {
+        "locale": "en-US",
+        "id": "4730"
+      },
+      {
+        "locale": "en-US",
+        "id": "4872"
+      },
+      {
+        "locale": "en-US",
+        "id": "4942"
+      },
+      {
+        "locale": "en-US",
+        "id": "5063"
+      },
+      {
+        "locale": "en-US",
+        "id": "5142"
+      },
+      {
+        "locale": "en-US",
+        "id": "5150"
+      },
+      {
+        "locale": "en-US",
+        "id": "516"
+      },
+      {
+        "locale": "en-US",
+        "id": "523"
+      },
+      {
+        "locale": "en-US",
+        "id": "5744"
+      },
+      {
+        "locale": "en-US",
+        "id": "582"
+      },
+      {
+        "locale": "en-US",
+        "id": "6052"
+      },
+      {
+        "locale": "en-US",
+        "id": "6105"
+      },
+      {
+        "locale": "en-US",
+        "id": "6169"
+      },
+      {
+        "locale": "en-US",
+        "id": "678"
+      },
+      {
+        "locale": "en-US",
+        "id": "6792"
+      },
+      {
+        "locale": "en-US",
+        "id": "6841"
+      },
+      {
+        "locale": "en-US",
+        "id": "6905"
+      },
+      {
+        "locale": "en-US",
+        "id": "6929"
+      },
+      {
+        "locale": "en-US",
+        "id": "6990"
+      },
+      {
+        "locale": "en-US",
+        "id": "7112"
+      },
+      {
+        "locale": "en-US",
+        "id": "7255"
+      },
+      {
+        "locale": "en-US",
+        "id": "7381"
+      },
+      {
+        "locale": "en-US",
+        "id": "7445"
+      },
+      {
+        "locale": "en-US",
+        "id": "762"
+      },
+      {
+        "locale": "en-US",
+        "id": "7665"
+      },
+      {
+        "locale": "en-US",
+        "id": "7675"
+      },
+      {
+        "locale": "en-US",
+        "id": "7968"
+      },
+      {
+        "locale": "en-US",
+        "id": "8014"
+      },
+      {
+        "locale": "en-US",
+        "id": "807"
+      },
+      {
+        "locale": "en-US",
+        "id": "8311"
+      },
+      {
+        "locale": "en-US",
+        "id": "8323"
+      },
+      {
+        "locale": "en-US",
+        "id": "8325"
+      },
+      {
+        "locale": "en-US",
+        "id": "8479"
+      },
+      {
+        "locale": "en-US",
+        "id": "8677"
+      },
+      {
+        "locale": "en-US",
+        "id": "9310"
+      },
+      {
+        "locale": "en-US",
+        "id": "9834"
+      },
+      {
+        "locale": "en-US",
+        "id": "9889"
+      },
+      {
+        "locale": "en-US",
+        "id": "9907"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "10039"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "10058"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "10551"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "10614"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "10616"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "10967"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "11022"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "11324"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "11621"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "11857"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "11933"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "11945"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "12044"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "1211"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "12318"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "12372"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "12414"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "12665"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "12783"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "12810"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "12919"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "13038"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "1327"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "13271"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "13455"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "13469"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "13624"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "13651"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "14397"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "15125"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "15157"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "15265"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "15414"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "15512"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "15588"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "15910"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "16303"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "16479"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "16580"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "16588"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "16770"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "16833"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "17167"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "2158"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "2259"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "229"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "2598"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "2665"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "2879"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "2971"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "3041"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "3046"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "3183"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "3285"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "345"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "3496"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "3547"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "3665"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "3720"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "387"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "4127"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "4326"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "434"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "4515"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "4579"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "4604"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "4693"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "476"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "5142"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "5282"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "534"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "5376"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "538"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "5404"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "5436"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "5569"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "562"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "5666"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "5741"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "58"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "5862"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "6236"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "6692"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "691"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "6929"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "6939"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "7239"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "7458"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "7723"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "7801"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "7920"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "7945"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "8263"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "8270"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "8510"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "8528"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "9013"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "9382"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "9709"
+      },
+      {
+        "locale": "hi-IN",
+        "id": "9712"
+      },
+      {
+        "locale": "te-IN",
+        "id": "10086"
+      },
+      {
+        "locale": "te-IN",
+        "id": "10129"
+      },
+      {
+        "locale": "te-IN",
+        "id": "10486"
+      },
+      {
+        "locale": "te-IN",
+        "id": "10506"
+      },
+      {
+        "locale": "te-IN",
+        "id": "10526"
+      },
+      {
+        "locale": "te-IN",
+        "id": "10548"
+      },
+      {
+        "locale": "te-IN",
+        "id": "10666"
+      },
+      {
+        "locale": "te-IN",
+        "id": "10758"
+      },
+      {
+        "locale": "te-IN",
+        "id": "10886"
+      },
+      {
+        "locale": "te-IN",
+        "id": "10965"
+      },
+      {
+        "locale": "te-IN",
+        "id": "11070"
+      },
+      {
+        "locale": "te-IN",
+        "id": "11212"
+      },
+      {
+        "locale": "te-IN",
+        "id": "11621"
+      },
+      {
+        "locale": "te-IN",
+        "id": "11743"
+      },
+      {
+        "locale": "te-IN",
+        "id": "12044"
+      },
+      {
+        "locale": "te-IN",
+        "id": "12165"
+      },
+      {
+        "locale": "te-IN",
+        "id": "12178"
+      },
+      {
+        "locale": "te-IN",
+        "id": "12258"
+      },
+      {
+        "locale": "te-IN",
+        "id": "1227"
+      },
+      {
+        "locale": "te-IN",
+        "id": "12284"
+      },
+      {
+        "locale": "te-IN",
+        "id": "12741"
+      },
+      {
+        "locale": "te-IN",
+        "id": "12944"
+      },
+      {
+        "locale": "te-IN",
+        "id": "12977"
+      },
+      {
+        "locale": "te-IN",
+        "id": "13085"
+      },
+      {
+        "locale": "te-IN",
+        "id": "1312"
+      },
+      {
+        "locale": "te-IN",
+        "id": "13227"
+      },
+      {
+        "locale": "te-IN",
+        "id": "13455"
+      },
+      {
+        "locale": "te-IN",
+        "id": "13530"
+      },
+      {
+        "locale": "te-IN",
+        "id": "13756"
+      },
+      {
+        "locale": "te-IN",
+        "id": "13919"
+      },
+      {
+        "locale": "te-IN",
+        "id": "14273"
+      },
+      {
+        "locale": "te-IN",
+        "id": "14301"
+      },
+      {
+        "locale": "te-IN",
+        "id": "14343"
+      },
+      {
+        "locale": "te-IN",
+        "id": "14430"
+      },
+      {
+        "locale": "te-IN",
+        "id": "14541"
+      },
+      {
+        "locale": "te-IN",
+        "id": "14582"
+      },
+      {
+        "locale": "te-IN",
+        "id": "14621"
+      },
+      {
+        "locale": "te-IN",
+        "id": "14654"
+      },
+      {
+        "locale": "te-IN",
+        "id": "147"
+      },
+      {
+        "locale": "te-IN",
+        "id": "14774"
+      },
+      {
+        "locale": "te-IN",
+        "id": "14803"
+      },
+      {
+        "locale": "te-IN",
+        "id": "14971"
+      },
+      {
+        "locale": "te-IN",
+        "id": "15014"
+      },
+      {
+        "locale": "te-IN",
+        "id": "15265"
+      },
+      {
+        "locale": "te-IN",
+        "id": "15374"
+      },
+      {
+        "locale": "te-IN",
+        "id": "15512"
+      },
+      {
+        "locale": "te-IN",
+        "id": "15533"
+      },
+      {
+        "locale": "te-IN",
+        "id": "15625"
+      },
+      {
+        "locale": "te-IN",
+        "id": "15900"
+      },
+      {
+        "locale": "te-IN",
+        "id": "15910"
+      },
+      {
+        "locale": "te-IN",
+        "id": "16078"
+      },
+      {
+        "locale": "te-IN",
+        "id": "16241"
+      },
+      {
+        "locale": "te-IN",
+        "id": "16493"
+      },
+      {
+        "locale": "te-IN",
+        "id": "16512"
+      },
+      {
+        "locale": "te-IN",
+        "id": "16573"
+      },
+      {
+        "locale": "te-IN",
+        "id": "16699"
+      },
+      {
+        "locale": "te-IN",
+        "id": "16885"
+      },
+      {
+        "locale": "te-IN",
+        "id": "17093"
+      },
+      {
+        "locale": "te-IN",
+        "id": "1839"
+      },
+      {
+        "locale": "te-IN",
+        "id": "1910"
+      },
+      {
+        "locale": "te-IN",
+        "id": "2009"
+      },
+      {
+        "locale": "te-IN",
+        "id": "2259"
+      },
+      {
+        "locale": "te-IN",
+        "id": "2321"
+      },
+      {
+        "locale": "te-IN",
+        "id": "2558"
+      },
+      {
+        "locale": "te-IN",
+        "id": "2620"
+      },
+      {
+        "locale": "te-IN",
+        "id": "2675"
+      },
+      {
+        "locale": "te-IN",
+        "id": "2742"
+      },
+      {
+        "locale": "te-IN",
+        "id": "3018"
+      },
+      {
+        "locale": "te-IN",
+        "id": "3121"
+      },
+      {
+        "locale": "te-IN",
+        "id": "3183"
+      },
+      {
+        "locale": "te-IN",
+        "id": "3632"
+      },
+      {
+        "locale": "te-IN",
+        "id": "368"
+      },
+      {
+        "locale": "te-IN",
+        "id": "3754"
+      },
+      {
+        "locale": "te-IN",
+        "id": "3804"
+      },
+      {
+        "locale": "te-IN",
+        "id": "387"
+      },
+      {
+        "locale": "te-IN",
+        "id": "4545"
+      },
+      {
+        "locale": "te-IN",
+        "id": "4723"
+      },
+      {
+        "locale": "te-IN",
+        "id": "4939"
+      },
+      {
+        "locale": "te-IN",
+        "id": "5142"
+      },
+      {
+        "locale": "te-IN",
+        "id": "5352"
+      },
+      {
+        "locale": "te-IN",
+        "id": "5546"
+      },
+      {
+        "locale": "te-IN",
+        "id": "5943"
+      },
+      {
+        "locale": "te-IN",
+        "id": "6188"
+      },
+      {
+        "locale": "te-IN",
+        "id": "6483"
+      },
+      {
+        "locale": "te-IN",
+        "id": "6493"
+      },
+      {
+        "locale": "te-IN",
+        "id": "6858"
+      },
+      {
+        "locale": "te-IN",
+        "id": "7184"
+      },
+      {
+        "locale": "te-IN",
+        "id": "7201"
+      },
+      {
+        "locale": "te-IN",
+        "id": "7223"
+      },
+      {
+        "locale": "te-IN",
+        "id": "74"
+      },
+      {
+        "locale": "te-IN",
+        "id": "7653"
+      },
+      {
+        "locale": "te-IN",
+        "id": "7688"
+      },
+      {
+        "locale": "te-IN",
+        "id": "7846"
+      },
+      {
+        "locale": "te-IN",
+        "id": "8612"
+      },
+      {
+        "locale": "te-IN",
+        "id": "8699"
+      },
+      {
+        "locale": "te-IN",
+        "id": "8848"
+      },
+      {
+        "locale": "te-IN",
+        "id": "9123"
+      },
+      {
+        "locale": "te-IN",
+        "id": "9355"
+      },
+      {
+        "locale": "te-IN",
+        "id": "9688"
+      },
+      {
+        "locale": "te-IN",
+        "id": "9993"
+      }
+    ]
+  },
+  "decoding": {
+    "temperature": 0.0,
+    "max_tokens": 512,
+    "seed": 13,
+    "thinking": {
+      "type": "enabled",
+      "token_budget": 128
+    }
+  },
+  "response_format": {
+    "type": "json_object",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "type": "string"
+        },
+        "slots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "slot": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "slot",
+              "value"
+            ]
+          }
+        }
+      },
+      "required": [
+        "intent",
+        "slots"
+      ]
+    }
+  },
+  "expected_frame_schema": {
+    "type": "object",
+    "properties": {
+      "intent": {
+        "type": "string"
+      },
+      "slots": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "slot": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "slot",
+            "value"
+          ]
+        }
+      }
+    },
+    "required": [
+      "intent",
+      "slots"
+    ]
+  },
+  "artifacts": {
+    "predictions_sha256": "2770C2232F16676B063B3849B8F53E74E9F9395F178D8476B6E31EE01CBB2A3B",
+    "metrics_sha256": "B40FC7A6FD5B6DBA84FC915F0B08A544A3D65F9059FEE7A5E27C9D98703E4C9E",
+    "system_prompt": "runs\\prompt\\system_prompt.txt"
+  },
+  "git": {
+    "commit": "c66b83ba5d5387a9dd3b04bb3a5937a2d8c4bd73",
+    "working_tree_clean": false
+  },
+  "environment": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26300-SP0"
+  },
+  "api_usage": {
+    "n": 300,
+    "live_calls": 297,
+    "cache_hits": 3,
+    "attempts_this_run": 298,
+    "input_tokens": 443925,
+    "output_tokens": 46351,
+    "reasoning_tokens": 38295,
+    "billed_input_tokens": 399825,
+    "billed_output_tokens": 45143,
+    "usage_missing_examples": 0,
+    "actual_cost_usd": 0.0,
+    "billing_note": "free Cohere trial key: $0; list price not charged on trial",
+    "latency_seconds": {
+      "mean": 2.1006570989999878,
+      "p50": 1.883413899999141,
+      "p95": 3.801044699999693,
+      "max": 7.692101300001013
+    },
+    "ledger_requests_total": 306,
+    "ledger_remaining_under_cap": 344
+  }
+}

@@ -283,3 +283,42 @@ Frozen SHA-256 checksums:
 | Telugu-English | 15 | 0.9333 | 0.9289 | 0.6667 | 0.6667 | 0.8000 | 12 / 5 / 1 |
 
 Disagreements are mainly extra slots marked by the surrogate (e.g. `song`, `coffee`, `abhi` as slot values) plus one intent-and-slot disagreement (`cm_079`). Surrogate labels were left unedited. A human second labeler can replace the proxy before the single D11 scoring pass and agreement can be recomputed.
+
+## System 4 - prompted frontier baseline on validation (D10)
+
+Config: `configs/prompt.yaml` (D10 commit `c66b83b`) - Split: validation - Data: MASSIVE revision `ed58ac4`
+Provider/model: Cohere native v2 Chat API, `command-a-plus-05-2026` at `https://api.cohere.ai/v2/chat`. The key is a free trial key; budget is $0.
+
+Design frozen before the held-out pass:
+
+- Prompt version `prompted-v1`, `system` role, closed MASSIVE ontology (60 intents, 55 slot types).
+- 5 few-shot examples per language (15 total; 4 with slots and 1 without per language), sampled from train with seed 13.
+- 300 validation examples, 100 per language, sampled with seed 13; the same sampling rule and seed are fixed for the D11 test sample.
+- `temperature: 0.0`, `seed: 13`, `max_tokens: 512`, thinking enabled with a 128-token budget, and `response_format` type `json_object` with a frame schema. Only the final `text` block is scored; thinking blocks are never scored.
+
+Validation results (n = 300; 100 per language):
+
+| locale | n | intent_acc | slot_F1 | frame_EM | JSON valid | hallucinated slots / predicted | per-example hallucination rate |
+| ------ | --- | ---------- | ------- | -------- | ---------- | ------------------------------- | ------------------------------ |
+| en-US  | 100 | 0.8000 | 0.4929 | 0.4000 | 1.0000 | 1 / 109 | 0.0100 |
+| hi-IN  | 100 | 0.7600 | 0.4475 | 0.3000 | 1.0000 | 1 / 119 | 0.0100 |
+| te-IN  | 100 | 0.7700 | 0.3819 | 0.3100 | 1.0000 | 7 / 105 | 0.0700 |
+| all    | 300 | 0.7767 | 0.4420 | 0.3367 | 1.0000 | 9 / 333 | 0.0300 |
+
+Slot precision is 0.4174 and recall is 0.4696 overall (TP 139, FP 194, FN 157). The hallucination post-hoc check flags 9 predicted slot values that do not occur verbatim in the utterance; 9 examples contain at least one such value. The full precision/recall breakdown and per-language hallucination figures are in `runs/prompt/metrics.json` and `docs/d10_manifest.json`.
+
+Operational measurements:
+
+| item | measured |
+| ---- | -------- |
+| examples / live calls / cache hits | 300 / 297 / 3 (3 validation smoke responses reused from cache) |
+| network attempts during the full run | 298 (one retry) |
+| ledger total after D10 | 306 of 650 cap; 344 remaining |
+| latency mean / p50 / p95 / max (s) | 2.1007 / 1.8834 / 3.8010 / 7.6921 |
+| input / output / reasoning tokens | 443,925 / 46,351 / 38,295 |
+| billed input / output tokens | 399,825 / 45,143 |
+| actual spend | $0 (Cohere free trial) |
+
+The full-run response cache is `runs/prompt/cache.jsonl`; the append-only request ledger is `runs/prompt/spend_ledger.jsonl`. The manifest `docs/d10_manifest.json` has SHA-256 `A80DDCF81B4797428EA30B51A37969BAA06AE172F80EF08FD2582B991309A039`. Frozen assets: system prompt `05668E10B780F0D74B28C7193AA055A015695E9025E9573499F9770ABB15F781`; ontology `5C774E5FE3F1285D02F4BFA3606355932F066A1D5F0FC1D4900BE3737F1D056B`; few-shot set `D73D5F94F907485A295D2F7D4DE4D128E25D2E4E552D907A3B50CD745B23A00E`; validation sample `BE48D1FD79C1D1F2174FAE8E29967DB71721FFCAA480771FE2D2B85441305A77`. Prediction dump `runs/prompt/predictions.jsonl` hashes to `2770C2232F16676B063B3849B8F53E74E9F9395F178D8476B6E31EE01CBB2A3B`; metrics to `B40FC7A6FD5B6DBA84FC915F0B08A544A3D65F9059FEE7A5E27C9D98703E4C9E`.
+
+Caveats: the trial key is free and rate-limited, is not intended for production, and Cohere logs prompts/generations for 30 days; training can be opted out in Data Controls. Actual spend is $0 only because of the trial; list-price cost is reported separately in D13. The JSON schema constrains the frame shape, not the ontology labels or slot values. Prompt generation was run after the test split was already locked by the loader; no test example was read for prompt construction, few-shot selection or sampling.
