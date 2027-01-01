@@ -2,9 +2,12 @@
 # sample and freezes every choice before the single D11 held-out pass.
 # Cohere trial keys are free, limited to 1,000 API calls per month and 20 req/min
 # (https://docs.cohere.com/docs/rate-limits, checked 2026-12-31).
+# Live checks on 2026-01-01: the native v2 Chat API accepts response_format.schema
+# with a 128-token thinking budget, while disabling thinking returns HTTP 400 for
+# command-a-plus-05-2026.
 provider: cohere
 model: command-a-plus-05-2026
-endpoint: https://api.cohere.ai/compatibility/v1/chat/completions
+endpoint: https://api.cohere.ai/v2/chat
 api_key_env: COHERE_API_KEY
 
 billing:
@@ -18,14 +21,16 @@ billing:
 
 prompt:
   version: prompted-v1
-  system_role: developer # system message role documented by Cohere's Compatibility API
+  system_role: system
   few_shot_per_language: 5
   few_shot_seed: 13
   temperature: 0.0
   top_p: null
-  max_tokens: 256
+  max_tokens: 512 # 128 thinking tokens + up to 384 answer tokens
   seed: 13
-  reasoning_effort: none
+  thinking:
+    type: enabled # required by this model on the native v2 Chat API
+    token_budget: 128
 
 sample:
   split: validation

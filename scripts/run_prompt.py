@@ -77,11 +77,18 @@ def _percentile(values: list[float], percentile: float) -> float | None:
     return ordered[rank - 1]
 
 
+def _sum_optional(values: list[object]) -> int:
+    return sum(value for value in values if isinstance(value, int))
+
+
 def _operational_summary(records: list[dict], guard: SpendGuard) -> dict:
     latencies = [float(record["latency_seconds"]) for record in records]
     input_values = [record["usage"].get("input_tokens") for record in records]
     output_values = [record["usage"].get("output_tokens") for record in records]
     live = sum(1 for record in records if not record["cached"])
+    missing = sum(1 for value in input_values if not isinstance(value, int)) + sum(
+        1 for value in output_values if not isinstance(value, int)
+    )
     return {
         "n": len(records),
         "live_calls": live,
@@ -89,14 +96,18 @@ def _operational_summary(records: list[dict], guard: SpendGuard) -> dict:
         "attempts_this_run": sum(
             int(record["attempts"]) for record in records if not record["cached"]
         ),
-        "input_tokens": sum(v for v in input_values if isinstance(v, int)),
-        "output_tokens": sum(v for v in output_values if isinstance(v, int)),
-        "usage_missing_examples": sum(
-            1
-            for value in input_values
-            if not isinstance(value, int)
-        )
-        + sum(1 for value in output_values if not isinstance(value, int)),
+        "input_tokens": _sum_optional(input_values),
+        "output_tokens": _sum_optional(output_values),
+        "reasoning_tokens": _sum_optional(
+            [record["usage"].get("reasoning_tokens") for record in records]
+        ),
+        "billed_input_tokens": _sum_optional(
+            [record["usage"].get("billed_input_tokens") for record in records]
+        ),
+        "billed_output_tokens": _sum_optional(
+            [record["usage"].get("billed_output_tokens") for record in records]
+        ),
+        "usage_missing_examples": missing,
         "actual_cost_usd": 0.0,
         "billing_note": "free Cohere trial key: $0; list price not charged on trial",
         "latency_seconds": {
@@ -124,16 +135,24 @@ def _parse_settings(cfg: dict, config_bytes: bytes) -> dict:
     per_language = int(prompt_cfg["few_shot_per_language"])
     if not 5 <= per_language <= 10:
         raise SystemExit("few-shot examples per language must be in 5..10 (spec section 8)")
-    if prompt_cfg["system_role"] not in {"developer", "system"}:
-        raise SystemExit("prompt.system_role must be 'developer' or 'system'")
+    if prompt_cfg["system_role"] != "system":
+        raise SystemExit("prompt.system_role must be 'system' for the native v2 Chat API")
     if int(sample_cfg["per_locale"]) <= 0:
         raise SystemExit("sample.per_locale must be positive")
+    thinking = prompt_cfg.get("thinking")
+    if not isinstance(thinking, dict) or thinking.get("type") != "enabled":
+        raise SystemExit(
+            "prompt.thinking.type must be 'enabled': command-a-plus-05-2026 "
+            "rejects disabled thinking with HTTP 400"
+        )
+    if int(thinking.get("token_budget", 0)) <= 0:
+        raise SystemExit("prompt.thinking.token_budget must be positive")
 
     decoding = Decoding(
         temperature=float(prompt_cfg["temperature"]),
         max_tokens=int(prompt_cfg["max_tokens"]),
         seed=int(prompt_cfg["seed"]),
-        reasoning_effort=prompt_cfg.get("reasoning_effort"),
+        thinking_token_budget=int(thinking["token_budget"]),
         top_p=prompt_cfg.get("top_p"),
     )
     return {
@@ -204,9 +223,7 @@ def main() -> None:
 
     requests: list[tuple[object, dict]] = []
     for example in records_sample:
-        messages = build_messages(
-            system_prompt, example, system_role=str(prompt_cfg["system_role"])
-        )
+        messages = build_messages(system_prompt, example)
         request = build_chat_request(str(cfg["model"]), messages, decoding)
         requests.append((example, request))
 
@@ -362,6 +379,7 @@ def main() -> None:
         },
         "decoding": decoding.as_dict(),
         "response_format": {"type": "json_object", "schema": FRAME_SCHEMA},
+        "expected_frame_schema": FRAME_SCHEMA,
         "artifacts": {
             "predictions_sha256": sha256_bytes(predictions_path.read_bytes()),
             "metrics_sha256": sha256_bytes(metrics_path.read_bytes()),

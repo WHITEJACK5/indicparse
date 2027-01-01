@@ -1,10 +1,15 @@
-"""System 4: prompted frontier baseline over an OpenAI-compatible chat API.
+"""System 4: prompted frontier baseline over Cohere's native v2 Chat API.
 
 The prompt is fixed before the validation run: a system message carrying the
 closed intent/slot ontology and five training examples per language, followed
 by the target utterance. Requests are cached on disk, every network attempt is
 charged to a hard request ledger before it is sent, and the client refuses paid
 access because D10's budget is $0 (Cohere trial key, 1,000 calls/month).
+
+`command-a-plus-05-2026` requires thinking to stay enabled (checked live on
+2026-01-01: disabling it returns HTTP 400), so requests use a fixed thinking
+budget and score only the final text content block. The JSON schema constrains
+the frame shape; ontology labels and slot values are still scored strictly.
 """
 
 from __future__ import annotations
@@ -27,10 +32,8 @@ from indicparse.data.massive import CONFIGS, Example
 
 Transport = Callable[[dict], dict]
 
-# Cohere Structured Outputs shape on the Compatibility API:
-# response_format = {"type": "json_object", "schema": {...}}
-# Structural constraints only: the intent and slot values stay unrestricted so
-# ontology adherence and hallucinated slot values remain measurable.
+# Expected frame contract, sent as the v2 `response_format.schema` and recorded
+# in the freeze manifest. The shared strict scorer still validates every field.
 FRAME_SCHEMA: dict = {
     "type": "object",
     "properties": {
@@ -243,18 +246,10 @@ def target_message(example: Example) -> str:
 def build_messages(
     system_prompt: str,
     example: Example,
-    *,
-    system_role: str = "developer",
 ) -> list[dict[str, str]]:
-    """Chat messages for one target utterance.
-
-    Cohere's Compatibility API documents the system instruction as the
-    `developer` role; `system` is allowed as a configuration alternative.
-    """
-    if system_role not in {"developer", "system"}:
-        raise ValueError("system_role must be 'developer' or 'system'")
+    """Chat messages for one target utterance on the native v2 Chat API."""
     return [
-        {"role": system_role, "content": system_prompt},
+        {"role": "system", "content": system_prompt},
         {"role": "user", "content": target_message(example)},
     ]
 
@@ -262,9 +257,9 @@ def build_messages(
 @dataclass(frozen=True)
 class Decoding:
     temperature: float = 0.0
-    max_tokens: int = 256
+    max_tokens: int = 512
     seed: int = 13
-    reasoning_effort: str | None = None
+    thinking_token_budget: int = 128
     top_p: float | None = None
 
     def __post_init__(self) -> None:
@@ -272,19 +267,24 @@ class Decoding:
             raise ValueError("temperature must be non-negative")
         if self.max_tokens <= 0:
             raise ValueError("max_tokens must be positive")
-        if self.reasoning_effort not in (None, "none", "high"):
-            raise ValueError("reasoning_effort must be None, 'none', or 'high'")
+        if self.thinking_token_budget <= 0:
+            raise ValueError("thinking_token_budget must be positive")
         if self.top_p is not None and not 0.0 < self.top_p <= 1.0:
             raise ValueError("top_p must be in (0, 1]")
+
+    def thinking_dict(self) -> dict:
+        return {
+            "type": "enabled",
+            "token_budget": self.thinking_token_budget,
+        }
 
     def as_dict(self) -> dict:
         data: dict = {
             "temperature": self.temperature,
             "max_tokens": self.max_tokens,
             "seed": self.seed,
+            "thinking": self.thinking_dict(),
         }
-        if self.reasoning_effort is not None:
-            data["reasoning_effort"] = self.reasoning_effort
         if self.top_p is not None:
             data["top_p"] = self.top_p
         return data
@@ -295,7 +295,7 @@ def build_chat_request(
     messages: Sequence[dict[str, str]],
     decoding: Decoding,
 ) -> dict:
-    """OpenAI-compatible request body for Cohere Chat Completions."""
+    """Request body for Cohere's native v2 Chat API."""
     if not model:
         raise ValueError("model must be non-empty")
     if not messages:
@@ -310,9 +310,8 @@ def build_chat_request(
             "type": "json_object",
             "schema": copy.deepcopy(FRAME_SCHEMA),
         },
+        "thinking": decoding.thinking_dict(),
     }
-    if decoding.reasoning_effort is not None:
-        body["reasoning_effort"] = decoding.reasoning_effort
     if decoding.top_p is not None:
         body["top_p"] = decoding.top_p
     return body
@@ -322,31 +321,36 @@ def build_chat_request(
 # Response parsing
 
 
-def _first_choice(response: dict) -> tuple[dict, dict]:
-    choices = response.get("choices")
-    if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
-        raise FatalAPIError("response has no choices[0]")
-    choice = choices[0]
-    message = choice.get("message")
+def _assistant_message(response: dict) -> dict:
+    message = response.get("message")
     if not isinstance(message, dict):
-        raise FatalAPIError("response choice has no message")
-    return choice, message
+        raise FatalAPIError("response has no message")
+    return message
 
 
 def completion_text(response: dict) -> str:
-    _, message = _first_choice(response)
+    """Return only final text blocks; thinking blocks are never scored."""
+    message = _assistant_message(response)
     content = message.get("content")
     if isinstance(content, str):
         return content
-    if isinstance(content, list):
-        parts = []
-        for part in content:
-            if isinstance(part, dict) and isinstance(part.get("text"), str):
-                parts.append(part["text"])
-        return "".join(parts)
     if content is None:
         return ""
-    return str(content)
+    if not isinstance(content, list):
+        raise FatalAPIError("response message content must be a list")
+    parts: list[str] = []
+    for block in content:
+        if not isinstance(block, dict):
+            raise FatalAPIError("response content block must be an object")
+        if block.get("type") == "text" and isinstance(block.get("text"), str):
+            parts.append(block["text"])
+        elif block.get("type") == "thinking" and isinstance(block.get("thinking"), str):
+            continue
+        else:
+            raise FatalAPIError(
+                f"unexpected response content block: {block.get('type')!r}"
+            )
+    return "".join(parts)
 
 
 def _first_int(*values: object) -> int | None:
@@ -361,23 +365,38 @@ def _first_int(*values: object) -> int | None:
 
 
 def normalize_usage(response: dict) -> dict:
-    """Normalize OpenAI-shaped or Cohere-shaped usage blocks."""
+    """Normalize native v2 (and legacy) Cohere usage blocks."""
     usage = response.get("usage")
     if not isinstance(usage, dict):
-        return {"input_tokens": None, "output_tokens": None, "total_tokens": None, "raw": {}}
+        return {
+            "input_tokens": None,
+            "output_tokens": None,
+            "total_tokens": None,
+            "reasoning_tokens": None,
+            "billed_input_tokens": None,
+            "billed_output_tokens": None,
+            "raw": {},
+        }
     billed = usage.get("billed_units")
     billed = billed if isinstance(billed, dict) else {}
     tokens = usage.get("tokens")
     tokens = tokens if isinstance(tokens, dict) else {}
 
     input_tokens = _first_int(
-        usage.get("prompt_tokens"), billed.get("input_tokens"), tokens.get("input_tokens")
+        usage.get("prompt_tokens"),
+        tokens.get("input_tokens"),
+        billed.get("input_tokens"),
     )
     output_tokens = _first_int(
         usage.get("completion_tokens"),
-        billed.get("output_tokens"),
         tokens.get("output_tokens"),
+        billed.get("output_tokens"),
     )
+    reasoning_tokens = _first_int(
+        tokens.get("reasoning_tokens"), usage.get("reasoning_tokens")
+    )
+    billed_input = _first_int(billed.get("input_tokens"))
+    billed_output = _first_int(billed.get("output_tokens"))
     total_tokens = _first_int(usage.get("total_tokens"))
     if total_tokens is None and input_tokens is not None and output_tokens is not None:
         total_tokens = input_tokens + output_tokens
@@ -385,6 +404,9 @@ def normalize_usage(response: dict) -> dict:
         "input_tokens": input_tokens,
         "output_tokens": output_tokens,
         "total_tokens": total_tokens,
+        "reasoning_tokens": reasoning_tokens,
+        "billed_input_tokens": billed_input,
+        "billed_output_tokens": billed_output,
         "raw": usage,
     }
 
@@ -617,12 +639,12 @@ class PromptClient:
                 continue
 
             latency_seconds = time.perf_counter() - started
-            choice, message = _first_choice(response)
+            message = _assistant_message(response)
             refusal = message.get("refusal")
             result = {
                 "text": completion_text(response),
                 "usage": normalize_usage(response),
-                "finish_reason": choice.get("finish_reason"),
+                "finish_reason": response.get("finish_reason"),
                 "response_id": response.get("id"),
                 "response_model": response.get("model"),
                 "refusal": refusal if isinstance(refusal, str) else None,
@@ -659,7 +681,7 @@ def make_http_transport(
     *,
     timeout: float = 120.0,
 ) -> Transport:
-    """POST JSON to an OpenAI-compatible chat completions endpoint."""
+    """POST JSON to a Cohere native v2 chat endpoint."""
     if not endpoint:
         raise ValueError("endpoint must be non-empty")
     if not api_key:

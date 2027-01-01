@@ -18,6 +18,7 @@ from indicparse.baselines.prompted import (
     build_messages,
     build_system_prompt,
     collect_ontology,
+    completion_text,
     examples_hash,
     normalize_usage,
     request_key,
@@ -28,7 +29,7 @@ from indicparse.baselines.prompted import (
 from indicparse.data.json_target import parse_annotation
 from indicparse.data.massive import CONFIGS, Example
 
-ENDPOINT = "https://api.cohere.ai/compatibility/v1/chat/completions"
+ENDPOINT = "https://api.cohere.ai/v2/chat"
 MODEL = "command-a-plus-05-2026"
 GOOD_FRAME = '{"intent":"alarm_set","slots":[{"slot":"time","value":"seven"}]}'
 
@@ -74,7 +75,7 @@ def make_corpus() -> list[Example]:
 def make_request(text: str = "sys") -> dict:
     return build_chat_request(
         MODEL,
-        [{"role": "developer", "content": text}, {"role": "user", "content": "utterance"}],
+        [{"role": "system", "content": text}, {"role": "user", "content": "utterance"}],
         Decoding(),
     )
 
@@ -82,15 +83,22 @@ def make_request(text: str = "sys") -> dict:
 def fake_response(text: str = GOOD_FRAME) -> dict:
     return {
         "id": "resp-1",
-        "model": MODEL,
-        "choices": [
-            {
-                "index": 0,
-                "message": {"role": "assistant", "content": text},
-                "finish_reason": "stop",
-            }
-        ],
-        "usage": {"prompt_tokens": 100, "completion_tokens": 12, "total_tokens": 112},
+        "message": {
+            "role": "assistant",
+            "content": [
+                {"type": "thinking", "thinking": "The utterance sets an alarm."},
+                {"type": "text", "text": text},
+            ],
+        },
+        "finish_reason": "COMPLETE",
+        "usage": {
+            "billed_units": {"input_tokens": 100, "output_tokens": 12},
+            "tokens": {
+                "input_tokens": 100,
+                "output_tokens": 12,
+                "reasoning_tokens": 5,
+            },
+        },
     }
 
 
@@ -222,18 +230,13 @@ def test_build_system_prompt_contains_ontology_and_examples() -> None:
         build_system_prompt(intents, slots, few_shot[:5])
 
 
-def test_build_messages_uses_developer_role_and_target_language() -> None:
+def test_build_messages_uses_system_role_and_target_language() -> None:
     example = make_example("hi-IN", "7")
     messages = build_messages("system text", example)
-    assert [message["role"] for message in messages] == ["developer", "user"]
+    assert [message["role"] for message in messages] == ["system", "user"]
     assert messages[0]["content"] == "system text"
     assert "Language: hi-IN" in messages[1]["content"]
     assert example.text in messages[1]["content"]
-
-    alt = build_messages("system text", example, system_role="system")
-    assert alt[0]["role"] == "system"
-    with pytest.raises(ValueError, match="system_role"):
-        build_messages("system text", example, system_role="assistant")
 
 
 # ---------------------------------------------------------------------------
@@ -241,15 +244,23 @@ def test_build_messages_uses_developer_role_and_target_language() -> None:
 
 
 def test_decoding_validation_and_request_body() -> None:
-    decoding = Decoding(temperature=0.0, max_tokens=128, seed=7, reasoning_effort="none")
+    decoding = Decoding(
+        temperature=0.0,
+        max_tokens=512,
+        seed=7,
+        thinking_token_budget=128,
+    )
     request = build_chat_request(MODEL, [{"role": "user", "content": "hi"}], decoding)
     assert request["model"] == MODEL
     assert request["temperature"] == 0.0
-    assert request["max_tokens"] == 128
+    assert request["max_tokens"] == 512
     assert request["seed"] == 7
-    assert request["reasoning_effort"] == "none"
+    assert request["thinking"] == {"type": "enabled", "token_budget": 128}
     assert "top_p" not in request
-    assert request["response_format"] == {"type": "json_object", "schema": FRAME_SCHEMA}
+    assert request["response_format"] == {
+        "type": "json_object",
+        "schema": FRAME_SCHEMA,
+    }
 
     with_top_p = build_chat_request(
         MODEL,
@@ -257,10 +268,10 @@ def test_decoding_validation_and_request_body() -> None:
         Decoding(top_p=0.9),
     )
     assert with_top_p["top_p"] == 0.9
-    assert "reasoning_effort" not in with_top_p
+    assert with_top_p["thinking"] == {"type": "enabled", "token_budget": 128}
 
-    with pytest.raises(ValueError, match="reasoning_effort"):
-        Decoding(reasoning_effort="medium")
+    with pytest.raises(ValueError, match="thinking_token_budget"):
+        Decoding(thinking_token_budget=0)
     with pytest.raises(ValueError, match="top_p"):
         Decoding(top_p=0.0)
     with pytest.raises(ValueError, match="temperature"):
@@ -271,12 +282,16 @@ def test_decoding_validation_and_request_body() -> None:
         build_chat_request(MODEL, [], Decoding())
 
 
-def test_request_body_schema_is_not_shared_mutable_state() -> None:
+def test_response_format_schema_is_not_shared_mutable_state() -> None:
     request = make_request()
+    request["response_format"]["type"] = "mutated"
     request["response_format"]["schema"]["properties"]["extra"] = {"type": "string"}
     assert "extra" not in FRAME_SCHEMA["properties"]
     fresh = make_request()
-    assert "extra" not in fresh["response_format"]["schema"]["properties"]
+    assert fresh["response_format"] == {
+        "type": "json_object",
+        "schema": FRAME_SCHEMA,
+    }
 
 
 def test_request_key_is_stable_and_sensitive() -> None:
@@ -284,17 +299,23 @@ def test_request_key_is_stable_and_sensitive() -> None:
     key = request_key(ENDPOINT, request)
     assert key == request_key(ENDPOINT, make_request())
     assert key != request_key(ENDPOINT, make_request("other system"))
-    assert key != request_key("https://example.invalid/v1/chat/completions", request)
+    assert key != request_key("https://example.invalid/v2/chat", request)
     changed = dict(request)
     changed["temperature"] = 0.5
     assert key != request_key(ENDPOINT, changed)
+    changed_thinking = make_request()
+    changed_thinking["thinking"]["token_budget"] = 64
+    assert key != request_key(ENDPOINT, changed_thinking)
 
 
-def test_normalize_usage_handles_openai_and_cohere_shapes() -> None:
-    openai = normalize_usage(fake_response())
-    assert openai["input_tokens"] == 100
-    assert openai["output_tokens"] == 12
-    assert openai["total_tokens"] == 112
+def test_normalize_usage_handles_native_and_billed_shapes() -> None:
+    native = normalize_usage(fake_response())
+    assert native["input_tokens"] == 100
+    assert native["output_tokens"] == 12
+    assert native["total_tokens"] == 112
+    assert native["reasoning_tokens"] == 5
+    assert native["billed_input_tokens"] == 100
+    assert native["billed_output_tokens"] == 12
 
     cohere = normalize_usage(
         {"usage": {"billed_units": {"input_tokens": 20, "output_tokens": 5}}}
@@ -302,16 +323,27 @@ def test_normalize_usage_handles_openai_and_cohere_shapes() -> None:
     assert cohere["input_tokens"] == 20
     assert cohere["output_tokens"] == 5
     assert cohere["total_tokens"] == 25
+    assert cohere["reasoning_tokens"] is None
 
     tokens_only = normalize_usage(
-        {"usage": {"tokens": {"input_tokens": 7, "output_tokens": 3}}}
+        {
+            "usage": {
+                "tokens": {
+                    "input_tokens": 7,
+                    "output_tokens": 3,
+                    "reasoning_tokens": 2,
+                }
+            }
+        }
     )
     assert tokens_only["input_tokens"] == 7
     assert tokens_only["output_tokens"] == 3
+    assert tokens_only["reasoning_tokens"] == 2
 
     missing = normalize_usage({})
     assert missing["input_tokens"] is None
     assert missing["output_tokens"] is None
+    assert missing["reasoning_tokens"] is None
 
 
 # ---------------------------------------------------------------------------
@@ -351,7 +383,8 @@ def test_client_uses_cache_without_consuming_ledger_or_transport(tmp_path: Path)
     assert first.text == GOOD_FRAME
     assert first.attempts == 1
     assert first.usage["input_tokens"] == 100
-    assert first.finish_reason == "stop"
+    assert first.usage["reasoning_tokens"] == 5
+    assert first.finish_reason == "COMPLETE"
     assert first.response_id == "resp-1"
     assert transport.calls == 1
     assert guard.total_requests == 1
@@ -431,10 +464,35 @@ def test_fatal_api_error_is_not_retried_or_cached(tmp_path: Path) -> None:
 def test_client_rejects_malformed_success_response_without_caching(tmp_path: Path) -> None:
     transport = FakeTransport([{"id": "x"}])
     client, cache, guard, _ = build_client(tmp_path, transport)
-    with pytest.raises(FatalAPIError, match="choices"):
+    with pytest.raises(FatalAPIError, match="message"):
         client.complete(make_request())
     assert guard.total_requests == 1
     assert len(cache) == 0
+
+    bad_content = fake_response()
+    bad_content["message"]["content"] = [{"type": "unexpected", "text": "x"}]
+    transport = FakeTransport([bad_content])
+    client, cache, guard, _ = build_client(tmp_path / "bad-content", transport)
+    with pytest.raises(FatalAPIError, match="unexpected response content block"):
+        client.complete(make_request())
+    assert guard.total_requests == 1
+    assert len(cache) == 0
+
+
+def test_completion_text_scores_only_text_blocks() -> None:
+    response = fake_response()
+    response["message"]["content"] = [
+        {"type": "thinking", "thinking": "private reasoning"},
+        {"type": "text", "text": '{"intent":"a",'},
+        {"type": "thinking", "thinking": "more reasoning"},
+        {"type": "text", "text": '"slots":[]}'},
+    ]
+    assert (
+        completion_text(response)
+        == '{"intent":"a","slots":[]}'
+    )
+    response["message"]["content"] = [{"type": "thinking", "thinking": "only thinking"}]
+    assert completion_text(response) == ""
 
 
 def test_client_paces_attempts_by_min_interval(tmp_path: Path) -> None:
@@ -542,6 +600,9 @@ def test_prompt_config_is_zero_budget_and_fixed_300_sample() -> None:
     assert cfg["sample"]["per_locale"] == 100
     assert cfg["sample"]["per_locale"] * len(CONFIGS) == 300
     assert 5 <= cfg["prompt"]["few_shot_per_language"] <= 10
-    assert cfg["prompt"]["system_role"] == "developer"
+    assert cfg["prompt"]["system_role"] == "system"
+    assert cfg["prompt"]["thinking"] == {"type": "enabled", "token_budget": 128}
+    assert cfg["prompt"]["max_tokens"] == 512
+    assert "reasoning_effort" not in cfg["prompt"]
     assert cfg["ontology"]["expected_intents"] == 60
     assert cfg["ontology"]["expected_slots"] == 55
