@@ -1,0 +1,42 @@
+# System 4: prompted frontier baseline. D10 runs the fixed 300-example validation
+# sample and freezes every choice before the single D11 held-out pass.
+# Cohere trial keys are free, limited to 1,000 API calls per month and 20 req/min
+# (https://docs.cohere.com/docs/rate-limits, checked 2026-12-31).
+provider: cohere
+model: command-a-plus-05-2026
+endpoint: https://api.cohere.ai/compatibility/v1/chat/completions
+api_key_env: COHERE_API_KEY
+
+billing:
+  free_trial: true
+  budget_usd: 0.0
+  max_requests: 650 # hard cap across D10 + D11 attempts, below the 1,000 trial limit
+  min_interval_seconds: 3.05 # under the 20 req/min ceiling, small safety margin
+  max_attempts: 4
+  max_backoff_seconds: 120
+  timeout_seconds: 120
+
+prompt:
+  version: prompted-v1
+  system_role: developer # system message role documented by Cohere's Compatibility API
+  few_shot_per_language: 5
+  few_shot_seed: 13
+  temperature: 0.0
+  top_p: null
+  max_tokens: 256
+  seed: 13
+  reasoning_effort: none
+
+sample:
+  split: validation
+  per_locale: 100
+  seed: 13
+
+ontology:
+  expected_intents: 60
+  expected_slots: 55
+
+paths:
+  out_dir: runs/prompt
+  cache: runs/prompt/cache.jsonl
+  spend_ledger: runs/prompt/spend_ledger.jsonl
