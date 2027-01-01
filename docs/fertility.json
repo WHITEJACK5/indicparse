@@ -1,0 +1,143 @@
+{
+  "split": "validation",
+  "per_locale": 2033,
+  "measurement": "raw utterance token count, no special tokens, no truncation",
+  "system1_char_ngrams": "n/a (no learned subword tokenizer)",
+  "tokenizers": [
+    {
+      "label": "xlm-roberta-base",
+      "model_id": "FacebookAI/xlm-roberta-base",
+      "revision": null,
+      "licence": "mit",
+      "tokenizer_includes_special_tokens": false,
+      "locales": {
+        "en-US": {
+          "n_utterances": 2033,
+          "words": 13962,
+          "tokens": 16427,
+          "tokens_per_word": 1.1765506374444923,
+          "tokens_per_utterance": 8.080177078209543,
+          "utterance_tokens_p50": 8,
+          "utterance_tokens_p95": 15,
+          "utterance_tokens_max": 32
+        },
+        "hi-IN": {
+          "n_utterances": 2033,
+          "words": 15071,
+          "tokens": 19502,
+          "tokens_per_word": 1.2940083604273107,
+          "tokens_per_utterance": 9.59272011805214,
+          "utterance_tokens_p50": 9,
+          "utterance_tokens_p95": 18,
+          "utterance_tokens_max": 41
+        },
+        "te-IN": {
+          "n_utterances": 2033,
+          "words": 11628,
+          "tokens": 22282,
+          "tokens_per_word": 1.9162366701066391,
+          "tokens_per_utterance": 10.960157402852927,
+          "utterance_tokens_p50": 10,
+          "utterance_tokens_p95": 21,
+          "utterance_tokens_max": 38
+        }
+      },
+      "comparison": {
+        "baseline": "en-US",
+        "target": "te-IN",
+        "tokens_per_word_ratio": 1.6286903505222434,
+        "tokens_per_utterance_ratio": 1.3564253972119071
+      }
+    },
+    {
+      "label": "muril-base-cased",
+      "model_id": "google/muril-base-cased",
+      "revision": null,
+      "licence": "apache-2.0",
+      "tokenizer_includes_special_tokens": false,
+      "locales": {
+        "en-US": {
+          "n_utterances": 2033,
+          "words": 13962,
+          "tokens": 15726,
+          "tokens_per_word": 1.1263429308122046,
+          "tokens_per_utterance": 7.73536645351697,
+          "utterance_tokens_p50": 7,
+          "utterance_tokens_p95": 15,
+          "utterance_tokens_max": 29
+        },
+        "hi-IN": {
+          "n_utterances": 2033,
+          "words": 15071,
+          "tokens": 16990,
+          "tokens_per_word": 1.12733063499436,
+          "tokens_per_utterance": 8.357107722577473,
+          "utterance_tokens_p50": 8,
+          "utterance_tokens_p95": 16,
+          "utterance_tokens_max": 39
+        },
+        "te-IN": {
+          "n_utterances": 2033,
+          "words": 11628,
+          "tokens": 20187,
+          "tokens_per_word": 1.7360681114551084,
+          "tokens_per_utterance": 9.929660600098376,
+          "utterance_tokens_p50": 9,
+          "utterance_tokens_p95": 19,
+          "utterance_tokens_max": 36
+        }
+      },
+      "comparison": {
+        "baseline": "en-US",
+        "target": "te-IN",
+        "tokens_per_word_ratio": 1.5413317418374808,
+        "tokens_per_utterance_ratio": 1.2836703548264021
+      }
+    },
+    {
+      "label": "Dhir-2B",
+      "model_id": "zenteiq-ai/Dhir-2B",
+      "revision": "7cbe444cd1e45e25197cfa0f683b2cb575858169",
+      "licence": "apache-2.0",
+      "tokenizer_includes_special_tokens": false,
+      "locales": {
+        "en-US": {
+          "n_utterances": 2033,
+          "words": 13962,
+          "tokens": 13827,
+          "tokens_per_word": 0.9903308981521272,
+          "tokens_per_utterance": 6.80127889818003,
+          "utterance_tokens_p50": 6,
+          "utterance_tokens_p95": 13,
+          "utterance_tokens_max": 26
+        },
+        "hi-IN": {
+          "n_utterances": 2033,
+          "words": 15071,
+          "tokens": 20984,
+          "tokens_per_word": 1.3923429102249354,
+          "tokens_per_utterance": 10.321692080668962,
+          "utterance_tokens_p50": 10,
+          "utterance_tokens_p95": 18,
+          "utterance_tokens_max": 39
+        },
+        "te-IN": {
+          "n_utterances": 2033,
+          "words": 11628,
+          "tokens": 24942,
+          "tokens_per_word": 2.1449948400412797,
+          "tokens_per_utterance": 12.268568617806197,
+          "utterance_tokens_p50": 11,
+          "utterance_tokens_p95": 23,
+          "utterance_tokens_max": 52
+        }
+      },
+      "comparison": {
+        "baseline": "en-US",
+        "target": "te-IN",
+        "tokens_per_word_ratio": 2.165937510425714,
+        "tokens_per_utterance_ratio": 1.8038620091126056
+      }
+    }
+  ]
+}

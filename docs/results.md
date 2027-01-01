@@ -322,3 +322,15 @@ Operational measurements:
 The full-run response cache is `runs/prompt/cache.jsonl`; the append-only request ledger is `runs/prompt/spend_ledger.jsonl`. The manifest `docs/d10_manifest.json` has SHA-256 `A80DDCF81B4797428EA30B51A37969BAA06AE172F80EF08FD2582B991309A039`. Frozen assets: system prompt `05668E10B780F0D74B28C7193AA055A015695E9025E9573499F9770ABB15F781`; ontology `5C774E5FE3F1285D02F4BFA3606355932F066A1D5F0FC1D4900BE3737F1D056B`; few-shot set `D73D5F94F907485A295D2F7D4DE4D128E25D2E4E552D907A3B50CD745B23A00E`; validation sample `BE48D1FD79C1D1F2174FAE8E29967DB71721FFCAA480771FE2D2B85441305A77`. Prediction dump `runs/prompt/predictions.jsonl` hashes to `2770C2232F16676B063B3849B8F53E74E9F9395F178D8476B6E31EE01CBB2A3B`; metrics to `B40FC7A6FD5B6DBA84FC915F0B08A544A3D65F9059FEE7A5E27C9D98703E4C9E`.
 
 Caveats: the trial key is free and rate-limited, is not intended for production, and Cohere logs prompts/generations for 30 days; training can be opted out in Data Controls. Actual spend is $0 only because of the trial; list-price cost is reported separately in D13. The JSON schema constrains the frame shape, not the ontology labels or slot values. Prompt generation was run after the test split was already locked by the loader; no test example was read for prompt construction, few-shot selection or sampling.
+
+## Tokenizer fertility for all systems (D13)
+
+Measured on the validation split (2,033 raw utterances per locale, no special tokens, no truncation) by `scripts/tokenizer_fertility.py`; full JSON in `docs/fertility.json`.
+
+| tokenizer | en tok/word | hi tok/word | te tok/word | en tok/utt | hi tok/utt | te tok/utt | te/en fertility | te/en token cost (per utterance) |
+| --------- | ----------- | ----------- | ----------- | ---------- | ---------- | ---------- | --------------- | -------------------------------- |
+| XLM-R base (candidate) | 1.1766 | 1.2940 | 1.9162 | 8.08 | 9.59 | 10.96 | 1.63x | 1.36x |
+| MuRIL base (System 2) | 1.1263 | 1.1273 | 1.7361 | 7.74 | 8.36 | 9.93 | 1.54x | 1.28x |
+| Dhir-2B (System 3) | 0.9903 | 1.3923 | 2.1450 | 6.80 | 10.32 | 12.27 | 2.17x | 1.80x |
+
+System 1 uses character n-grams and has no learned subword tokenizer (n/a). System 4's tokenizer is not directly comparable on raw utterance fertility because every API request includes the fixed system prompt and few-shot examples; its measured billed token usage is reported in the System 4 operational table instead. Telugu p95 utterance token counts are 21 (XLM-R), 19 (MuRIL) and 23 (Dhir-2B); maxima are 38, 36 and 52. Fertility ratios and per-utterance cost ratios differ because Telugu uses fewer whitespace words per utterance.
