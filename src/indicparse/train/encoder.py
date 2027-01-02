@@ -40,7 +40,7 @@ from indicparse.models.align import (
 )
 from indicparse.models.encoder_joint import JointEncoder
 from indicparse.train.collate import collate
-from indicparse.train.dataset import MassiveDataset, save_label_maps
+from indicparse.train.dataset import MassiveDataset, load_label_maps, save_label_maps
 
 RUNS = Path("runs/system2")
 OUTSIDE = "O"
@@ -295,6 +295,91 @@ def evaluate(
     return records
 
 
+def save_model_state(model: nn.Module, out_dir: Path) -> Path:
+    """Persist the full joint-encoder state dict beside its label maps."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / "model.pt"
+    torch.save(model.state_dict(), path)
+    return path
+
+
+def load_trained_encoder(
+    model_dir: Path,
+    config: RunConfig,
+    device: torch.device,
+) -> tuple[JointEncoder, dict[str, int], dict[str, int]]:
+    """Load a saved final encoder checkpoint, label maps and evaluation mode."""
+    state_path = Path(model_dir) / "model.pt"
+    maps_path = Path(model_dir) / "label_maps.json"
+    if not state_path.exists():
+        raise FileNotFoundError(f"missing saved encoder weights: {state_path}")
+    if not maps_path.exists():
+        raise FileNotFoundError(f"missing encoder label maps: {maps_path}")
+    intent2id, label2id = load_label_maps(maps_path)
+    model = JointEncoder(
+        config.model_name,
+        num_intents=len(intent2id),
+        num_labels=len(label2id),
+    )
+    state_dict = torch.load(state_path, map_location="cpu", weights_only=True)
+    model.load_state_dict(state_dict, strict=True)
+    model.to(device)
+    model.eval()
+    return model, intent2id, label2id
+
+
+@torch.no_grad()
+def benchmark_latency(
+    model,
+    examples: Sequence[Example],
+    tokenizer,
+    intent2id: dict[str, int],
+    label2id: dict[str, int],
+    max_length: int,
+    device: torch.device,
+) -> list[dict]:
+    """Time batch-size-1 requests end to end: tokenize, forward, BIO decode.
+
+    Model loading and warm-up are excluded by the caller. Each record is the
+    normal scoring record plus ``latency_seconds`` for that single request.
+    """
+    model.eval()
+    pad_token_id = getattr(tokenizer, "pad_token_id", 0) or 0
+    id2label = {index: name for name, index in label2id.items()}
+    id2intent = {index: name for name, index in intent2id.items()}
+    records: list[dict] = []
+    cuda = torch.cuda.is_available()
+    sync_device = torch.device(device)
+    for example in examples:
+        if cuda:
+            torch.cuda.synchronize(sync_device)
+        started = time.perf_counter()
+        alignment = align(example, tokenizer, max_length)
+        item = {
+            "example_id": example.id,
+            "input_ids": list(alignment.input_ids),
+            "attention_mask": [1] * len(alignment.input_ids),
+            "label_ids": list(to_label_ids(alignment, label2id)),
+            "intent_id": intent2id[example.intent],
+        }
+        batch = collate([item], pad_token_id)
+        intent_logits, slot_logits = model(
+            batch["input_ids"].to(device), batch["attention_mask"].to(device)
+        )
+        intent_id = int(intent_logits.argmax(-1).item())
+        slot_ids = slot_logits.argmax(-1).tolist()[0]
+        tags = [
+            id2label[token_id]
+            for token_id in slot_ids[: len(alignment.offsets)]
+        ]
+        record = scoring_record(example, alignment, tags, id2intent[intent_id])
+        if cuda:
+            torch.cuda.synchronize(sync_device)
+        record["latency_seconds"] = time.perf_counter() - started
+        records.append(record)
+    return records
+
+
 def gold_round_trip(
     examples: Sequence[Example],
     tokenizer,
@@ -423,6 +508,7 @@ def run_seed(
         encoding="utf-8",
     )
     save_label_maps(intent2id, label2id, out_dir / "label_maps.json")
+    save_model_state(model, out_dir)
 
     metrics = {
         "system": "joint_encoder",

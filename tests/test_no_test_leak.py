@@ -16,6 +16,9 @@ SCRIPTS_DIR = Path("scripts")
 
 # Data-provisioning scripts may touch every split. Nothing else may.
 PROVISIONING = {"download_data.py", "dataset_card.py"}
+# D11 has exactly one audited held-out entry point. It must verify the freeze,
+# pass preflight, and create one-time locks before loading the test split.
+AUDITED_HELD_OUT_ENTRYPOINTS = {"run_eval.py"}
 # Names that betray an intention to reach the held-out split, even without a literal.
 SUSPECT_NAMES = {"TEST_SPLIT", "allow_test"}
 YAML_TEST = re.compile(r"\btest\b")
@@ -82,8 +85,17 @@ def test_training_and_tuning_code_never_names_the_test_split() -> None:
         for path in directory.rglob("*"):
             if path.suffix not in {".py", ".yaml", ".yml"}:
                 continue
-            if path.parent == SCRIPTS_DIR and path.name in PROVISIONING:
+            if path.parent == SCRIPTS_DIR and (
+                path.name in PROVISIONING or path.name in AUDITED_HELD_OUT_ENTRYPOINTS
+            ):
                 continue
             if mentions_test_split(path):
                 offenders.append(str(path))
     assert offenders == [], f"training or tuning code references the held-out split: {offenders}"
+
+
+def test_held_out_exception_is_limited_to_the_audited_evaluator() -> None:
+    assert AUDITED_HELD_OUT_ENTRYPOINTS == {"run_eval.py"}
+    entrypoint = SCRIPTS_DIR / "run_eval.py"
+    assert entrypoint.exists()
+    assert mentions_test_split(entrypoint) is True

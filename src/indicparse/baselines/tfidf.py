@@ -68,3 +68,22 @@ def intent_accuracy(pipeline: Pipeline, examples: Sequence[Example]) -> float:
     predicted = pipeline.predict([example.text for example in examples])
     correct = sum(pred == example.intent for pred, example in zip(predicted, examples))
     return correct / len(examples)
+
+
+def predict_records(pipeline: Pipeline, examples: Sequence[Example]) -> list[dict]:
+    """Per-example intent records for the shared statistics layer.
+
+    Slot and frame fields are deliberately absent: System 1 has no slot head and
+    reports n/a for slot F1 and frame EM (spec section 8).
+    """
+    predicted = pipeline.predict([example.text for example in examples])
+    return [
+        {
+            "example_id": example.id,
+            "locale": example.locale,
+            "intent_gold": example.intent,
+            "intent_pred": str(pred),
+            "intent_correct": bool(str(pred) == example.intent),
+        }
+        for example, pred in zip(examples, predicted)
+    ]

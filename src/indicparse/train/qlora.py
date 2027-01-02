@@ -456,6 +456,57 @@ def build_qlora_model(config: QLoRAConfig, variant: LoraVariant, resume_from: Pa
     )
 
 
+def load_qlora_tokenizer(config: QLoRAConfig):
+    """Tokenizer used for training and generation, with a pad token set."""
+    from transformers import AutoTokenizer
+
+    tokenizer = AutoTokenizer.from_pretrained(
+        config.model_id,
+        revision=config.revision,
+        trust_remote_code=config.trust_remote_code,
+    )
+    if tokenizer.pad_token_id is None:
+        tokenizer.pad_token = tokenizer.eos_token
+    return tokenizer
+
+
+def load_qlora_for_inference(config: QLoRAConfig, adapter_dir: Path):
+    """Load the 4-bit base plus a saved LoRA adapter for frozen evaluation."""
+    from peft import PeftModel
+    from transformers import AutoModelForCausalLM, BitsAndBytesConfig
+
+    adapter_dir = Path(adapter_dir)
+    if not (adapter_dir / "adapter_config.json").exists():
+        raise FileNotFoundError(
+            f"missing adapter_config.json under {adapter_dir}"
+        )
+    if not any(adapter_dir.glob("adapter_model.*")):
+        raise FileNotFoundError(f"missing adapter weights under {adapter_dir}")
+    if not torch.cuda.is_available():
+        raise RuntimeError("CUDA is required for 4-bit QLoRA inference")
+    compute_dtype = getattr(torch, config.compute_dtype)
+    bnb_config = BitsAndBytesConfig(
+        load_in_4bit=config.load_in_4bit,
+        bnb_4bit_quant_type=config.bnb_4bit_quant_type,
+        bnb_4bit_use_double_quant=config.bnb_4bit_use_double_quant,
+        bnb_4bit_compute_dtype=compute_dtype,
+    )
+    base = AutoModelForCausalLM.from_pretrained(
+        config.model_id,
+        revision=config.revision,
+        trust_remote_code=config.trust_remote_code,
+        quantization_config=bnb_config,
+        device_map={"": 0},
+        dtype=compute_dtype,
+        attn_implementation=config.attn_implementation,
+    )
+    install_dhir_cache_alias(base)
+    model = PeftModel.from_pretrained(base, str(adapter_dir), is_trainable=False)
+    model.eval()
+    model.config.use_cache = True
+    return model
+
+
 def tokenize_prompt(tokenizer, example: Example) -> list[int]:
     encoded = tokenizer.apply_chat_template(
         prompt_messages(example), tokenize=True, add_generation_prompt=True
@@ -523,6 +574,55 @@ def _load_partial_records(path: Path) -> list[dict]:
         records.append(record)
         kept_lines.append(line)
     path.write_text("".join(line + "\n" for line in kept_lines), encoding="utf-8")
+    return records
+
+
+@torch.no_grad()
+def benchmark_generation_latency(
+    model,
+    tokenizer,
+    examples: Sequence[Example],
+    *,
+    max_new_tokens: int,
+    pad_token_id: int,
+    device: str = DEVICE,
+) -> list[dict]:
+    """Time batch-size-1 generation end to end: prompt tokens to parsed frame.
+
+    Model loading and warm-up are excluded by the caller. Each record is the
+    standard prediction record plus ``latency_seconds``.
+    """
+    was_caching = bool(getattr(model.config, "use_cache", False))
+    model.config.use_cache = True
+    model.eval()
+    records: list[dict] = []
+    eos_ids = getattr(model.config, "eos_token_id", None)
+    cuda = torch.cuda.is_available()
+    sync_device = torch.device(device)
+    try:
+        for example in examples:
+            if cuda:
+                torch.cuda.synchronize(sync_device)
+            started = time.perf_counter()
+            prompt_ids = tokenize_prompt(tokenizer, example)
+            input_ids = torch.tensor([prompt_ids], dtype=torch.long, device=device)
+            attention_mask = torch.ones_like(input_ids)
+            outputs = model.generate(
+                input_ids=input_ids,
+                attention_mask=attention_mask,
+                max_new_tokens=max_new_tokens,
+                do_sample=False,
+                pad_token_id=pad_token_id,
+            )
+            completion = outputs[0][input_ids.shape[1] :]
+            text = decode_completion(completion, tokenizer, eos_token_ids=eos_ids)
+            record = prediction_record(example, text)
+            if cuda:
+                torch.cuda.synchronize(sync_device)
+            record["latency_seconds"] = time.perf_counter() - started
+            records.append(record)
+    finally:
+        model.config.use_cache = was_caching
     return records
 
 
