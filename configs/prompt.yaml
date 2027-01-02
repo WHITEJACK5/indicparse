@@ -13,7 +13,11 @@ api_key_env: COHERE_API_KEY
 billing:
   free_trial: true
   budget_usd: 0.0
-  max_requests: 650 # hard cap across D10 + D11 attempts, below the 1,000 trial limit
+  # Pre-D11 operational amendment (D10 used 306 ledger entries incl. old failed
+  # probes and smoke). D11 adds 300 test-sample calls and D6 adds 100
+  # code-mixed calls, so 650 would stop before D6 finishes. 900 stays below
+  # the 1,000-call trial limit even with 3 unlogged manual probes.
+  max_requests: 900
   min_interval_seconds: 3.05 # under the 20 req/min ceiling, small safety margin
   max_attempts: 4
   max_backoff_seconds: 120

@@ -595,7 +595,9 @@ def test_prompt_config_is_zero_budget_and_fixed_300_sample() -> None:
     assert cfg["endpoint"] == ENDPOINT
     assert cfg["billing"]["free_trial"] is True
     assert cfg["billing"]["budget_usd"] == 0.0
-    assert cfg["billing"]["max_requests"] <= 650
+    # Pre-D11 amendment: 306 ledger entries after D10 + 300 D11 test-sample
+    # calls + 100 code-mixed calls must fit under the 1,000-call trial limit.
+    assert 306 + 300 + 100 <= cfg["billing"]["max_requests"] < 1000
     assert cfg["sample"]["split"] == "validation"
     assert cfg["sample"]["per_locale"] == 100
     assert cfg["sample"]["per_locale"] * len(CONFIGS) == 300
